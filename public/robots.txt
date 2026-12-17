@@ -10,4 +10,4 @@ User-agent: Bingbot
 Allow: /
 Disallow: /search/
 
-Sitemap: https://kexueonlinerank.blog/sitemap-index.xml
+Sitemap: https://kexueonlinerank.blog/sitemap.xml
