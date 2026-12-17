@@ -1,0 +1,73 @@
+---
+import { BRANDS } from '@/data/brands';
+import BrandWordmark from './BrandWordmark.astro';
+---
+
+<div class="brand-3d-carousel">
+  <div class="carousel-track" role="list" aria-label="12家品牌3D滑动展台">
+    {BRANDS.map((b) => (
+      <a href={`/brands/${b.slug}/`} class:list={['carousel-pod ceramic-pod', { 'is-featured': b.isFeatured }]} role="listitem">
+        <BrandWordmark name={b.name} code={b.wordmarkCode} isFeatured={b.isFeatured} size="md" />
+        <div class="cp-line">{b.lineCategory}</div>
+        <div class="cp-price mono">
+          {b.minMonthlyPriceCny ? `¥${b.minMonthlyPriceCny}/月起` : `年付 ¥${b.minAnnualPriceCny}`}
+        </div>
+      </a>
+    ))}
+  </div>
+  <p class="carousel-note">
+    注：因未获取官方授权图像源文件，本站严格遵循真实性原则，统一采用可识别的「品牌文字徽标」，不随机生成或冒充官方图像 Logo。
+  </p>
+</div>
+
+<style>
+  .carousel-track {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 8px 4px 16px;
+    scrollbar-width: thin;
+  }
+
+  .carousel-pod {
+    flex: 0 0 auto;
+    min-width: 210px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .carousel-pod:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 44px rgba(37, 99, 235, 0.14);
+  }
+
+  .carousel-pod.is-featured {
+    background: linear-gradient(145deg, #fffaf5, #fff3e6);
+    border-color: rgba(234, 88, 12, 0.38);
+    color: var(--ink-dark);
+  }
+
+  .cp-line {
+    font-size: 0.8rem;
+    opacity: 0.78;
+  }
+
+  .cp-price {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--sapphire-core);
+  }
+
+  .carousel-pod.is-featured .cp-price {
+    color: var(--amber-bright);
+  }
+
+  .carousel-note {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    opacity: 0.7;
+  }
+</style>

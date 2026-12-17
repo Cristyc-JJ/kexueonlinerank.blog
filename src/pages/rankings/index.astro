@@ -1,0 +1,120 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { RANKING_TOPICS } from '@/data/rankings';
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: '分类榜单总览｜科学上网榜',
+  url: 'https://kexueonlinerank.blog/rankings/',
+};
+---
+
+<BaseLayout
+  title="分类榜单总览（19个专题榜单）"
+  description="科学上网榜全站专题榜单矩阵，涵盖综合榜、2027/2026年度榜、便宜榜、性价比榜、AI机场榜、IPLC/IEPL专线榜及 Clash/小火箭适配榜。"
+  canonicalPath="/rankings/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '分类榜单', href: '/rankings/' },
+  ]}
+  jsonLd={collectionSchema}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 40px;">
+    <div class="container">
+      <span class="band-kicker">ALL RANKING CHANNELS</span>
+      <h1 class="band-title" style="color: var(--ink-light);">全站分类榜单驾驶舱（19个独立专题）</h1>
+      <p class="band-desc" style="color: var(--ink-light-muted);">
+        每个专题均明确标示「编辑推荐榜」「客观条件排行」或「使用场景榜」属性，商业推荐与客观条件排序清晰分离。
+      </p>
+    </div>
+  </section>
+
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container topics-matrix">
+      {RANKING_TOPICS.map((topic) => (
+        <a href={`/rankings/${topic.slug}/`} class="ceramic-pod topic-card">
+          <div class="tc-top">
+            <span class="mono tc-kicker">{topic.kicker}</span>
+            <span class:list={['pill-badge', topic.basisType === '客观条件排行' ? 'pill-badge--amber' : 'pill-badge--ceramic']}>
+              {topic.basisType}
+            </span>
+          </div>
+          <h2>{topic.title}</h2>
+          <p>{topic.summary}</p>
+          <div class="tc-foot mono">
+            <span>收录：{topic.getEntries().length} 家</span>
+            <span>{topic.targetKeyword} →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .topics-matrix {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .topic-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    transition: transform 0.18s ease;
+  }
+
+  .topic-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .tc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tc-kicker {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--sapphire-core);
+  }
+
+  .topic-card h2 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 900;
+  }
+
+  .topic-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-dark-secondary);
+    flex: 1;
+  }
+
+  .tc-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--sapphire-core);
+    padding-top: 10px;
+    border-top: 1px solid rgba(11, 19, 36, 0.08);
+  }
+
+  @media (max-width: 960px) {
+    .topics-matrix {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .topics-matrix {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

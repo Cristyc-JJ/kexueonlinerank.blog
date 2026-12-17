@@ -1,0 +1,520 @@
+---
+import { getFeaturedBrand } from '@/data/brands';
+import BrandWordmark from './BrandWordmark.astro';
+
+const featured = getFeaturedBrand();
+
+const ticks = Array.from({ length: 19 }, (_, i) => {
+  const angleDeg = -125 + (i / 18) * 250;
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  const r1 = 138;
+  const r2 = i % 3 === 0 ? 123 : 130;
+  return {
+    x1: 180 + r1 * Math.cos(rad),
+    y1: 180 + r1 * Math.sin(rad),
+    x2: 180 + r2 * Math.cos(rad),
+    y2: 180 + r2 * Math.sin(rad),
+    major: i % 3 === 0,
+  };
+});
+---
+
+<section class="cockpit-hero cockpit-band--dark" id="cockpit-hero">
+  <div class="hero-ambient-glow" aria-hidden="true"></div>
+  <div class="container hero-cockpit-grid">
+    <!-- 左侧：主标题、简介与年度榜单入口 -->
+    <div class="hero-left-col">
+      <div class="hero-badge-row">
+        <span class="pill-badge pill-badge--sapphire mono">V2.1 竞速驾驶舱</span>
+        <span class="pill-badge pill-badge--amber mono">核验基准 2026-12-17</span>
+      </div>
+
+      <h1 class="cockpit-h1">
+        科学上网<br />
+        <span class="h1-glow">与机场推荐榜</span>
+      </h1>
+
+      <p class="cockpit-intro">
+        未来超跑级网络决策驾驶舱。全站收录 12 家机场真实核验档案、每GB经济模型与 19 个专题榜单，明确分离「模拟仪表演示」与「真实核验数据」。
+      </p>
+
+      <div class="hero-cta-cluster">
+        <a href="/rankings/2027-jichang/" class="cockpit-btn cockpit-btn--sapphire">2027机场推荐榜 →</a>
+        <a href="/rankings/2026-jichang/" class="cockpit-btn cockpit-btn--glass">2026机场推荐榜</a>
+        <a href="/rankings/" class="cockpit-btn cockpit-btn--glass">分类榜单（19）</a>
+      </div>
+
+      <div class="hero-kpi-strip">
+        <div class="kpi-pill">
+          <strong class="mono">12</strong>
+          <span>核验品牌</span>
+        </div>
+        <div class="kpi-pill">
+          <strong class="mono">1</strong>
+          <span>唯一主推</span>
+        </div>
+        <div class="kpi-pill">
+          <strong class="mono">8</strong>
+          <span>选购工具</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中央：浅色珍珠钛银 3D 环形主仪表（外环游标指针，彻底解决数字遮挡问题） -->
+    <div class="hero-center-col">
+      <div class="gauge-housing glass-pod optical-sheen pod-tilt">
+        <div class="gauge-top-bar">
+          <span class="pill-badge pill-badge--demo mono">模拟演示 · 非真实监测数据</span>
+          <span class="mono gauge-status">LIVE DEMO</span>
+        </div>
+
+        <div class="gauge-dial-wrap">
+          <div class="gauge-halo halo-pulse" aria-hidden="true"></div>
+          <div class="gauge-ripple-ring gauge-ripple" aria-hidden="true"></div>
+          <svg viewBox="0 0 360 360" class="gauge-svg" role="img" aria-label="模拟演示环形速率仪表">
+            <defs>
+              <linearGradient id="orangeArc" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#fb923c" />
+                <stop offset="55%" stop-color="#f97316" />
+                <stop offset="100%" stop-color="#ea580c" />
+              </linearGradient>
+              <radialGradient id="pearlDialCore" cx="50%" cy="42%" r="58%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#f5efe8" />
+              </radialGradient>
+            </defs>
+
+            <!-- 浅色珍珠表盘外环 -->
+            <circle cx="180" cy="180" r="160" fill="url(#pearlDialCore)" stroke="rgba(234,88,12,0.18)" stroke-width="2" />
+            <circle cx="180" cy="180" r="102" fill="#ffffff" stroke="rgba(234,88,12,0.12)" stroke-width="1" />
+
+            <!-- 底轨弧线 -->
+            <circle
+              cx="180"
+              cy="180"
+              r="120"
+              fill="none"
+              stroke="rgba(234,88,12,0.14)"
+              stroke-width="14"
+              stroke-linecap="round"
+              stroke-dasharray="565 754"
+              transform="rotate(145 180 180)"
+            />
+
+            <!-- 动态竞速橙进度弧 -->
+            <circle
+              id="hero-gauge-arc"
+              class="gauge-arc"
+              cx="180"
+              cy="180"
+              r="120"
+              fill="none"
+              stroke="url(#orangeArc)"
+              stroke-width="14"
+              stroke-linecap="round"
+              stroke-dasharray="754"
+              stroke-dashoffset="268"
+              transform="rotate(145 180 180)"
+            />
+
+            <!-- 刻度 -->
+            {ticks.map((t) => (
+              <line
+                x1={t.x1}
+                y1={t.y1}
+                x2={t.x2}
+                y2={t.y2}
+                stroke={t.major ? '#ea580c' : 'rgba(234,88,12,0.35)'}
+                stroke-width={t.major ? '2.5' : '1.4'}
+                stroke-linecap="round"
+              />
+            ))}
+
+            <!-- 外环竞速游标指针（位于 r=42..68，绝不遮挡中心数字与文字） -->
+            <g id="hero-gauge-needle" class="gauge-needle" style="transform: rotate(90deg);">
+              <polygon points="180,44 173,66 187,66" fill="#ea580c" />
+              <circle cx="180" cy="60" r="3" fill="#ffffff" />
+            </g>
+          </svg>
+
+          <div class="gauge-readout">
+            <span class="readout-label">演示吞吐量</span>
+            <strong id="hero-gauge-value" class="readout-num mono" data-val="860">860</strong>
+            <span class="readout-unit mono">Mbps</span>
+          </div>
+        </div>
+
+        <div class="gauge-slider-wrap">
+          <label for="hero-demo-slider" class="sr-only">拖动调节模拟演示速率</label>
+          <input id="hero-demo-slider" type="range" min="100" max="1000" value="860" class="cockpit-slider" />
+        </div>
+
+        <div class="gauge-sub-metrics">
+          <div class="sub-metric">
+            <span>演示延迟</span>
+            <strong id="hero-demo-latency" class="mono">24 ms</strong>
+          </div>
+          <div class="sub-metric">
+            <span>演示负载</span>
+            <strong id="hero-demo-load" class="mono">78%</strong>
+          </div>
+          <div class="sub-metric">
+            <span>真实测速</span>
+            <strong class="mono">暂无实测</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧：唯一主推品牌「边缘节点」浅色高端产品展台 -->
+    <div class="hero-right-col">
+      <article class="edge-podium glass-pod optical-sheen pod-tilt" aria-label="唯一主推品牌：边缘节点">
+        <div class="edge-head">
+          <span class="pill-badge pill-badge--amber mono">唯一重点推荐 · #01</span>
+          <span class="mono edge-line">全线 IPLC 专线</span>
+        </div>
+
+        <div class="edge-brand-lockup">
+          <BrandWordmark name={featured.name} code={featured.wordmarkCode} isFeatured={true} size="lg" />
+        </div>
+
+        <p class="edge-summary">{featured.summary}</p>
+
+        <div class="edge-plans-list">
+          {featured.plans.map((p) => (
+            <div class="edge-plan-pill">
+              <div>
+                <strong>{p.name}</strong>
+                <small>{p.trafficGb}GB · {p.multiplier}</small>
+              </div>
+              <div class="edge-plan-price mono">
+                ¥{p.priceCny}<span>/{p.billingCycle}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="edge-meta-note">
+          <span>优惠码：<code class="mono">{featured.promoCode}</code>（8折，以结账页为准）</span>
+          <span>设备限制：{featured.deviceLimit}</span>
+        </div>
+
+        <div class="edge-actions">
+          <a
+            href={featured.registerUrl}
+            target="_blank"
+            rel="sponsored nofollow noopener noreferrer"
+            class="cockpit-btn cockpit-btn--amber"
+          >
+            前往边缘节点官网 ↗
+          </a>
+          <a href={`/brands/${featured.slug}/`} class="cockpit-btn cockpit-btn--glass">品牌详情档案</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cockpit-hero {
+    padding-block: 44px 60px;
+    overflow: hidden;
+  }
+
+  .hero-ambient-glow {
+    position: absolute;
+    inset: -100px 10% auto 10%;
+    height: 420px;
+    background: radial-gradient(circle at 50% 45%, rgba(249, 115, 22, 0.14), transparent 60%);
+    filter: blur(42px);
+    pointer-events: none;
+  }
+
+  .hero-cockpit-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1.05fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .hero-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .cockpit-h1 {
+    margin: 0 0 16px;
+    font-size: clamp(2.25rem, 4.2vw, 3.65rem);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--ink-dark);
+  }
+
+  .h1-glow {
+    background: linear-gradient(90deg, #ea580c 0%, #f97316 60%, #fb923c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .cockpit-intro {
+    margin: 0 0 24px;
+    font-size: 0.96rem;
+    line-height: 1.72;
+    color: var(--ink-dark-secondary);
+  }
+
+  .hero-cta-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .hero-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .kpi-pill {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid rgba(234, 88, 12, 0.14);
+    box-shadow: 0 6px 16px rgba(24, 18, 12, 0.04);
+  }
+
+  .kpi-pill strong {
+    display: block;
+    font-size: 1.35rem;
+    color: #ea580c;
+    line-height: 1.1;
+  }
+
+  .kpi-pill span {
+    font-size: 0.76rem;
+    color: var(--ink-dark-muted);
+  }
+
+  /* 中央浅色珍珠 3D 仪表舱 */
+  .gauge-housing {
+    padding: 22px;
+  }
+
+  .gauge-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .gauge-status {
+    font-size: 0.72rem;
+    color: #ea580c;
+    font-weight: 700;
+  }
+
+  .gauge-dial-wrap {
+    position: relative;
+    max-width: 310px;
+    margin: 0 auto;
+  }
+
+  .gauge-halo {
+    position: absolute;
+    inset: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(249, 115, 22, 0.14), transparent 70%);
+    pointer-events: none;
+  }
+
+  .gauge-ripple-ring {
+    position: absolute;
+    inset: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(249, 115, 22, 0.25);
+    pointer-events: none;
+  }
+
+  .gauge-svg {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: auto;
+  }
+
+  .gauge-readout {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .readout-label {
+    font-size: 0.76rem;
+    color: var(--ink-dark-muted);
+    margin-bottom: 2px;
+  }
+
+  .readout-num {
+    font-size: 2.75rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--ink-dark);
+  }
+
+  .readout-unit {
+    margin-top: 4px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #ea580c;
+  }
+
+  .gauge-slider-wrap {
+    margin: 8px 0 14px;
+  }
+
+  .cockpit-slider {
+    width: 100%;
+    accent-color: #ea580c;
+    cursor: pointer;
+  }
+
+  .gauge-sub-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .sub-metric {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #faf7f3;
+    border: 1px solid rgba(234, 88, 12, 0.12);
+  }
+
+  .sub-metric span {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--ink-dark-muted);
+  }
+
+  .sub-metric strong {
+    font-size: 0.96rem;
+    color: var(--ink-dark);
+  }
+
+  /* 右侧边缘节点浅色高端展台 */
+  .edge-podium {
+    padding: 22px;
+    border-color: rgba(234, 88, 12, 0.28);
+  }
+
+  .edge-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .edge-line {
+    font-size: 0.76rem;
+    color: #c2410c;
+    font-weight: 700;
+  }
+
+  .edge-brand-lockup {
+    margin-bottom: 12px;
+  }
+
+  .edge-summary {
+    margin: 0 0 14px;
+    font-size: 0.88rem;
+    color: var(--ink-dark-secondary);
+    line-height: 1.6;
+  }
+
+  .edge-plans-list {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .edge-plan-pill {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #faf7f3;
+    border: 1px solid rgba(234, 88, 12, 0.12);
+  }
+
+  .edge-plan-pill strong {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--ink-dark);
+  }
+
+  .edge-plan-pill small {
+    font-size: 0.73rem;
+    color: var(--ink-dark-muted);
+  }
+
+  .edge-plan-price {
+    font-size: 1.08rem;
+    font-weight: 900;
+    color: #ea580c;
+    white-space: nowrap;
+  }
+
+  .edge-plan-price span {
+    font-size: 0.72rem;
+    color: var(--ink-dark-muted);
+  }
+
+  .edge-meta-note {
+    display: grid;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fff7ed;
+    font-size: 0.79rem;
+    color: #9a3412;
+    margin-bottom: 16px;
+  }
+
+  .edge-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 1100px) {
+    .hero-cockpit-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-left-col {
+      order: 1;
+    }
+    .hero-right-col {
+      order: 2;
+    }
+    .hero-center-col {
+      order: 3;
+    }
+  }
+</style>

@@ -1,0 +1,164 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BRANDS } from '@/data/brands';
+
+const brandJson = JSON.stringify(
+  BRANDS.map((b) => ({
+    slug: b.slug,
+    name: b.name,
+    isFeatured: b.isFeatured,
+    lineCategory: b.lineCategory,
+    minMonthlyPriceCny: b.minMonthlyPriceCny,
+    minAnnualPriceCny: b.minAnnualPriceCny,
+    unlimitedDevices: b.deviceLimit.includes('不限'),
+    hasOneTimePlan: b.hasOneTimePlan,
+    supportsAiUnlock: b.supportsAiUnlock,
+    registerUrl: b.registerUrl,
+  }))
+);
+---
+
+<BaseLayout
+  title="机场选购条件筛选器"
+  description="按预算、专线类型、不限设备与一次性流量包条件组合筛选最匹配的机场品牌。"
+  canonicalPath="/tools/airport-finder/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '实用工具', href: '/tools/' },
+    { name: '机场选购条件筛选器', href: '/tools/airport-finder/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">TOOL 08 · AIRPORT FINDER</span>
+          <h1 class="band-title">机场选购条件筛选器</h1>
+          <p class="band-desc">组合多维硬件与计费条件，从 12 家收录品牌中精准缩小候选范围。</p>
+        </div>
+      </div>
+
+      <div class="ceramic-pod finder-bar">
+        <label>
+          线路要求：
+          <select id="af-line">
+            <option value="all">不限</option>
+            <option value="iplc-iepl">仅 IPLC / IEPL 专线</option>
+            <option value="hybrid">含 BGP 中转混合</option>
+          </select>
+        </label>
+        <label class="finder-check"><input type="checkbox" id="af-unlimited" /> 必须明确“不限设备”</label>
+        <label class="finder-check"><input type="checkbox" id="af-onetime" /> 必须提供一次性流量包</label>
+        <label class="finder-check"><input type="checkbox" id="af-annual" /> 必须有百元级年付小包</label>
+      </div>
+
+      <div id="af-results" class="finder-grid"></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ brandJson }}>
+  const brands = JSON.parse(brandJson);
+  const lineEl = document.getElementById('af-line');
+  const unlimEl = document.getElementById('af-unlimited');
+  const oneEl = document.getElementById('af-onetime');
+  const annEl = document.getElementById('af-annual');
+  const out = document.getElementById('af-results');
+
+  function render() {
+    const line = lineEl.value;
+    const unlim = unlimEl.checked;
+    const one = oneEl.checked;
+    const ann = annEl.checked;
+
+    const list = brands.filter((b) => {
+      if (line === 'iplc-iepl' && !b.lineCategory.includes('IPLC') && !b.lineCategory.includes('IEPL')) return false;
+      if (line === 'hybrid' && !b.lineCategory.includes('混合') && !b.lineCategory.includes('BGP')) return false;
+      if (unlim && !b.unlimitedDevices) return false;
+      if (one && !b.hasOneTimePlan) return false;
+      if (ann && (b.minAnnualPriceCny === null || b.minAnnualPriceCny > 120)) return false;
+      return true;
+    });
+
+    if (list.length === 0) {
+      out.innerHTML = '<p>当前组合条件下无完全匹配品牌，请放宽部分筛选条件。</p>';
+      return;
+    }
+
+    out.innerHTML = list
+      .map(
+        (b) => `
+      <article class="ceramic-pod finder-card ${b.isFeatured ? 'is-featured' : ''}">
+        <div class="fc-top"><strong>${b.name}</strong><span class="mono">${b.lineCategory}</span></div>
+        <div class="fc-body">
+          月付：${b.minMonthlyPriceCny ? `¥${b.minMonthlyPriceCny}` : '待核验'} ·
+          年付：${b.minAnnualPriceCny ? `¥${b.minAnnualPriceCny}` : '暂无'}
+        </div>
+        <div class="fc-actions">
+          <a href="/brands/${b.slug}/" class="cockpit-btn cockpit-btn--outline-dark cockpit-btn--sm">查看档案</a>
+          <a href="${b.registerUrl}" target="_blank" rel="nofollow noopener noreferrer" class="cockpit-btn cockpit-btn--sapphire cockpit-btn--sm">注册入口 ↗</a>
+        </div>
+      </article>`
+      )
+      .join('');
+  }
+
+  [lineEl, unlimEl, oneEl, annEl].forEach((el) => el?.addEventListener('change', render));
+  render();
+</script>
+
+<style>
+  .finder-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+  .finder-bar select {
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(11, 19, 36, 0.16);
+    background: var(--ceramic-white);
+  }
+  .finder-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .finder-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  :global(.finder-card) {
+    padding: 18px;
+    display: grid;
+    gap: 10px;
+  }
+  :global(.finder-card.is-featured) {
+    background: linear-gradient(145deg, #0b1528, #14274b);
+    color: var(--ink-light);
+  }
+  :global(.fc-top) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  :global(.fc-body) {
+    font-size: 0.86rem;
+    opacity: 0.8;
+  }
+  :global(.fc-actions) {
+    display: flex;
+    gap: 8px;
+  }
+  @media (max-width: 900px) {
+    .finder-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

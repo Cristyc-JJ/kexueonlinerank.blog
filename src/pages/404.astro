@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 页面未找到"
+  description="您访问的页面不存在或已迁移，请返回科学上网榜首页或使用全站搜索。"
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 72px;">
+    <div class="container">
+      <span class="pill-badge pill-badge--amber mono">HTTP 404</span>
+      <h1 class="band-title" style="color: var(--ink-light); margin-top: 14px;">页面未找到</h1>
+      <p class="band-desc" style="color: var(--ink-light-muted);">
+        您访问的 URL 不存在或尚未发布。请通过下方入口返回驾驶舱首页、查阅 19 个专题榜单或使用全站检索。
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px;">
+        <a href="/" class="cockpit-btn cockpit-btn--sapphire">返回首页</a>
+        <a href="/rankings/" class="cockpit-btn cockpit-btn--glass">分类榜单</a>
+        <a href="/search/" class="cockpit-btn cockpit-btn--glass">全站检索</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

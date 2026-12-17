@@ -1,0 +1,46 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="全站搜索"
+  description="通过 Pagefind 静态全文索引检索科学上网榜的12家品牌档案、19个专题榜单与万字深度研究报告。"
+  canonicalPath="/search/"
+  noindex={true}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '全站检索', href: '/search/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 40px;">
+    <div class="container">
+      <span class="band-kicker">PAGEFIND FULL-TEXT SEARCH</span>
+      <h1 class="band-title" style="color: var(--ink-light);">全站内容检索</h1>
+      <p class="band-desc" style="color: var(--ink-light-muted);">输入品牌名、协议或关键词即可即时检索全站 61 个静态页面。</p>
+    </div>
+  </section>
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <div class="ceramic-pod" style="padding: 24px;">
+        <div id="search-box"></div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.PagefindUI) {
+      new window.PagefindUI({
+        element: '#search-box',
+        showSubResults: true,
+        translations: {
+          placeholder: '搜索机场品牌、专题榜单或研究文章…',
+          zero_results: '未找到与 [SEARCH_TERM] 匹配的内容',
+        },
+      });
+    }
+  });
+</script>

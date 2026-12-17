@@ -1,0 +1,99 @@
+---
+export interface Props {
+  name: string;
+  code: string;
+  slug?: string;
+  isFeatured?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { name, code, slug, isFeatured = false, size = 'md' } = Astro.props;
+
+const slugMap: Record<string, string> = {
+  '边缘节点': 'bianyuan-jiedian',
+  '极连云': 'jilianyun',
+  '光年梯': 'guangnianti',
+  '速界': 'sujie',
+  '快狸': 'kuaili',
+  '可信云': 'kexinyun',
+  '云界线': 'yunjiexian',
+  '大佬云': 'dalaoyun',
+  '环球梯': 'huanqiuti',
+  '闪电鼠': 'shandianshu',
+  '榴莲云': 'liulianyun',
+  '神行加速': 'shenxing-jiasu',
+};
+
+const resolvedSlug = slug ?? slugMap[name] ?? 'bianyuan-jiedian';
+const logoSrc = `/images/brands/${resolvedSlug}.webp`;
+const imgSize = size === 'lg' ? 56 : size === 'sm' ? 38 : 46;
+---
+
+<div
+  class:list={['cockpit-wordmark', `cockpit-wordmark--${size}`, { 'is-featured': isFeatured }]}
+  title={`${name} 官方品牌 Logo`}
+>
+  <img
+    src={logoSrc}
+    alt={`${name} 官方品牌 Logo`}
+    width={imgSize}
+    height={imgSize}
+    class="wm-logo-img"
+    loading="lazy"
+    decoding="async"
+  />
+  <span class="wm-name">{name}</span>
+  <span class="wm-chip mono">{code}</span>
+</div>
+
+<style>
+  .cockpit-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 14px 6px 6px;
+    border-radius: var(--radius-pill);
+    background: #ffffff;
+    border: 1px solid rgba(234, 88, 12, 0.18);
+    box-shadow: 0 6px 16px rgba(24, 18, 12, 0.06);
+    color: var(--ink-dark);
+    line-height: 1.1;
+  }
+
+  .cockpit-wordmark.is-featured {
+    background: #fff7ed;
+    border-color: rgba(234, 88, 12, 0.42);
+    box-shadow: 0 8px 22px rgba(234, 88, 12, 0.16);
+  }
+
+  .wm-logo-img {
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff7ed;
+    box-shadow: 0 2px 8px rgba(24, 18, 12, 0.12);
+    flex-shrink: 0;
+  }
+
+  .wm-name {
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    font-size: 1rem;
+  }
+
+  .cockpit-wordmark--lg .wm-name {
+    font-size: 1.28rem;
+  }
+
+  .cockpit-wordmark--sm .wm-name {
+    font-size: 0.92rem;
+  }
+
+  .wm-chip {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(249, 115, 22, 0.12);
+    color: #c2410c;
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { TOOLS_NAV } from '@/data/navigation';
+
+const toolDescriptions: Record<string, string> = {
+  '/tools/compare/': '任意选择 2 至 4 家收录机场进行多字段并排参数对比。',
+  '/tools/price-filter/': '按月付/年付预算区间筛选，并支持纯客观升序或降序排列。',
+  '/tools/cost-per-gb/': '输入实付价格、标称流量与节点倍率，核算真实每GB流量单价。',
+  '/tools/billing-compare/': '对比年付折扣节省金额与服务中断时的沉没成本回本周期。',
+  '/tools/traffic-calculator/': '根据每日 4K 视频、AI 开发与日常网页习惯估算月度所需流量（GB）。',
+  '/tools/multiplier-calculator/': '测算不同节点倍率（0.5x–5x）对实际可用流量的折减影响。',
+  '/tools/client-compatibility/': '按 Clash Verge Rev、Shadowrocket、v2rayN 等客户端筛选适配品牌。',
+  '/tools/airport-finder/': '综合预算、专线类型、不限设备与一次性包需求的多维选购筛选。',
+};
+---
+
+<BaseLayout
+  title="实用选购工具箱（8款计算器与筛选器）"
+  description="科学上网榜8款免费实用决策工具：多品牌并排比较器、每GB流量成本计算器、年付月付风险比较器、流量倍率计算器与客户端适配查询。"
+  canonicalPath="/tools/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '实用工具', href: '/tools/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 40px;">
+    <div class="container">
+      <span class="band-kicker">DECISION WORKBENCH · 8 TOOLS</span>
+      <h1 class="band-title" style="color: var(--ink-light);">科学上网与机场选购实用工具箱</h1>
+      <p class="band-desc" style="color: var(--ink-light-muted);">全部工具均在浏览器本地静态计算，不收集、不上传任何订阅链接、账号或密码。</p>
+    </div>
+  </section>
+
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container tools-hub-grid">
+      {TOOLS_NAV.map((t, i) => (
+        <a href={t.href} class="ceramic-pod tool-hub-card">
+          <span class="mono tool-num">TOOL 0{i + 1}</span>
+          <h2>{t.label}</h2>
+          <p>{toolDescriptions[t.href]}</p>
+          <span class="tool-go mono">打开工具 →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tools-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .tool-hub-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    transition: transform 0.18s ease;
+  }
+
+  .tool-hub-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .tool-num {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--sapphire-core);
+  }
+
+  .tool-hub-card h2 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 900;
+  }
+
+  .tool-hub-card p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-dark-secondary);
+    flex: 1;
+  }
+
+  .tool-go {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--sapphire-core);
+  }
+
+  @media (max-width: 1024px) {
+    .tools-hub-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .tools-hub-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

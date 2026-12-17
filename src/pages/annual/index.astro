@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnnualSplit from '@/components/AnnualSplit.astro';
+import PlanMatrix from '@/components/PlanMatrix.astro';
+---
+
+<BaseLayout
+  title="年度排行榜（2027与2026机场推荐榜总览）"
+  description="科学上网榜年度排行榜总览，汇集2027机场推荐榜前沿专线趋势与2026机场推荐榜历史价格基准归档。"
+  canonicalPath="/annual/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '年度排行榜', href: '/annual/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 40px;">
+    <div class="container">
+      <span class="band-kicker">ANNUAL LEADERBOARD HUB</span>
+      <h1 class="band-title" style="color: var(--ink-light);">2027 与 2026 年度机场推荐榜</h1>
+      <p class="band-desc" style="color: var(--ink-light-muted);">对比跨年度价格体系、专线渗透情况与核验记录变化。</p>
+    </div>
+  </section>
+
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <AnnualSplit />
+      <div style="margin-top: 32px;">
+        <h2 class="band-title" style="font-size: 1.5rem; margin-bottom: 16px;">年度参考套餐基准表</h2>
+        <PlanMatrix />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

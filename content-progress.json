@@ -1,0 +1,79 @@
+{
+  "project": "科学上网榜｜kexueonlinerank.blog V3.0",
+  "baseline": {
+    "articles": 3,
+    "rawHanzi": 30592,
+    "faqs": 10,
+    "pages": 61,
+    "sitemapUrls": 60
+  },
+  "targets": {
+    "newArticles": 36,
+    "minHanziPerArticle": 10000,
+    "newFaqsGoal": 180
+  },
+  "batches": [
+    {
+      "batch": 1,
+      "category": "科学上网与年度研究",
+      "planned": 6,
+      "completed": 1,
+      "status": "in_progress",
+      "articles": [
+        {
+          "slug": "2027-annual-airport-evolution-and-buying-guide",
+          "url": "/research/2027-annual-airport-evolution-and-buying-guide/",
+          "hanzi": 10032,
+          "status": "published"
+        }
+      ],
+      "remainingTopics": [
+        "科学上网工具怎么选：从零到一决策路径",
+        "2026机场推荐榜年度复盘与跨年续费策略",
+        "2027科学上网环境下的协议抗干扰趋势",
+        "科学上网榜四层评价体系与去伪存真方法",
+        "海外学术与科研团队科学上网合规配置研究"
+      ]
+    },
+    {
+      "batch": 2,
+      "category": "机场梯子排行榜研究",
+      "planned": 6,
+      "completed": 0,
+      "status": "pending",
+      "articles": []
+    },
+    {
+      "batch": 3,
+      "category": "套餐与价格研究",
+      "planned": 6,
+      "completed": 0,
+      "status": "pending",
+      "articles": []
+    },
+    {
+      "batch": 4,
+      "category": "网络性能指标研究",
+      "planned": 6,
+      "completed": 0,
+      "status": "pending",
+      "articles": []
+    },
+    {
+      "batch": 5,
+      "category": "AI与客户端研究",
+      "planned": 6,
+      "completed": 0,
+      "status": "pending",
+      "articles": []
+    },
+    {
+      "batch": 6,
+      "category": "品牌选择与风险研究",
+      "planned": 6,
+      "completed": 0,
+      "status": "pending",
+      "articles": []
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BRANDS } from '@/data/brands';
+
+const clientOptions = ['Clash Verge Rev', 'Mihomo', 'Shadowrocket', 'v2rayN', 'Sing-box', 'Stash'];
+const brandJson = JSON.stringify(
+  BRANDS.map((b) => ({
+    slug: b.slug,
+    name: b.name,
+    clients: b.clients,
+    protocols: b.protocols,
+    deviceLimit: b.deviceLimit,
+    registerUrl: b.registerUrl,
+  }))
+);
+---
+
+<BaseLayout
+  title="客户端适配查询器"
+  description="根据您常用的科学上网客户端（Clash Verge Rev、Shadowrocket、v2rayN、Sing-box）查询适配品牌。"
+  canonicalPath="/tools/client-compatibility/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '实用工具', href: '/tools/' },
+    { name: '客户端适配查询器', href: '/tools/client-compatibility/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">TOOL 07 · CLIENT COMPATIBILITY</span>
+          <h1 class="band-title">客户端适配查询器</h1>
+          <p class="band-desc">选择客户端应用，快速核对 12 家机场的兼容披露与设备并发政策。</p>
+        </div>
+      </div>
+
+      <div class="ceramic-pod tool-controls">
+        <label>
+          选择客户端：
+          <select id="cc-select">
+            <option value="all">全部客户端</option>
+            {clientOptions.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div class="table-scroll" style="margin-top: 18px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>已披露支持客户端</th>
+              <th>协议支持</th>
+              <th>设备限制</th>
+              <th>档案</th>
+            </tr>
+          </thead>
+          <tbody id="cc-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ brandJson }}>
+  const brands = JSON.parse(brandJson);
+  const select = document.getElementById('cc-select');
+  const tbody = document.getElementById('cc-tbody');
+
+  function render() {
+    const val = select.value;
+    const filtered = val === 'all' ? brands : brands.filter((b) => b.clients.some((c) => c.includes(val)));
+    tbody.innerHTML = filtered
+      .map(
+        (b) => `
+      <tr>
+        <td><strong>${b.name}</strong></td>
+        <td>${b.clients.join('、')}</td>
+        <td>${b.protocols.join('、')}</td>
+        <td>${b.deviceLimit}</td>
+        <td><a href="/brands/${b.slug}/">查看档案 →</a></td>
+      </tr>`
+      )
+      .join('');
+  }
+
+  select?.addEventListener('change', render);
+  render();
+</script>
+
+<style>
+  .tool-controls {
+    padding: 18px;
+  }
+  .tool-controls label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+  }
+  .tool-controls select {
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(11, 19, 36, 0.16);
+    background: var(--ceramic-white);
+  }
+</style>

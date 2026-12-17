@@ -1,0 +1,239 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { FAQS, FAQ_CATEGORIES } from '@/data/faqs';
+import { TARGET_TOTAL_FAQS } from '@/data/content-roadmap';
+
+const hotFaqs = FAQS.filter((f) => f.isHot);
+---
+
+<BaseLayout
+  title="科学上网常见问题中心（12大分类真实HTML问答库）"
+  description="科学上网榜独立FAQ知识中心，涵盖科学上网基础、排行榜、机场选购、每GB计价、IPLC专线、AI网络、客户端配置与故障排查等12大分类60组去重问答。"
+  canonicalPath="/faq/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '常见问题 FAQ', href: '/faq/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 42px;">
+    <div class="container">
+      <span class="band-kicker">FAQ KNOWLEDGE CENTER · 12 CATEGORIES</span>
+      <h1 class="band-title">科学上网与机场选购常见问题中心</h1>
+      <p class="band-desc">
+        当前已上线 <strong>{FAQS.length} 组</strong>经全站去重核验的独立问答（长期建设目标为 {TARGET_TOTAL_FAQS} 个独立 FAQ）。全部答案均直接输出于静态 HTML 正文，便于读者与搜索引擎完整抓取。
+      </p>
+
+      <div class="faq-filter-bar ceramic-pod">
+        <label class="faq-search-label">
+          <span>关键词过滤：</span>
+          <input type="search" id="faq-search-input" placeholder="输入 IPLC、倍率、ChatGPT、边缘节点…" />
+        </label>
+        <div class="faq-cat-pills" id="faq-cat-pills">
+          <button type="button" class="pill-btn is-active" data-cat="all">全部分类 ({FAQS.length})</button>
+          {FAQ_CATEGORIES.map((cat) => (
+            <button type="button" class="pill-btn" data-cat={cat}>{cat}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 热门精选问题 -->
+  <section class="cockpit-band cockpit-band--ceramic" style="padding-block: 36px;">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">HOT QUESTIONS</span>
+          <h2 class="band-title" style="font-size: 1.5rem;">高频决策核心问答</h2>
+        </div>
+      </div>
+      <div class="faq-grid">
+        {hotFaqs.map((item) => (
+          <article class="ceramic-pod faq-card faq-card--hot">
+            <span class="pill-badge pill-badge--amber">{item.category}</span>
+            <h3>{item.question}</h3>
+            <p>{item.answer}</p>
+            {item.relatedHref && (
+              <a href={item.relatedHref} class="faq-rel-link mono">延伸专题研究 →</a>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 大分类完整静态 HTML 问答 -->
+  <section class="cockpit-band cockpit-band--titanium">
+    <div class="container" id="faq-sections-container">
+      {FAQ_CATEGORIES.map((cat, idx) => {
+        const items = FAQS.filter((f) => f.category === cat);
+        return (
+          <div class="faq-cat-block" data-cat-block={cat}>
+            <h2 class="faq-cat-title">
+              <span class="mono">{String(idx + 1).padStart(2, '0')} ·</span> {cat}
+            </h2>
+            <div class="faq-grid">
+              {items.map((item) => (
+                <details class="ceramic-pod faq-card" open data-faq-item data-text={`${item.question} ${item.answer}`}>
+                  <summary class="faq-summary">{item.question}</summary>
+                  <p class="faq-ans">{item.answer}</p>
+                  {item.relatedHref && (
+                    <a href={item.relatedHref} class="faq-rel-link mono">查看关联专题 →</a>
+                  )}
+                </details>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const searchInput = document.getElementById('faq-search-input') as HTMLInputElement | null;
+  const catBtns = document.querySelectorAll<HTMLButtonElement>('#faq-cat-pills .pill-btn');
+  const blocks = document.querySelectorAll<HTMLElement>('[data-cat-block]');
+  const items = document.querySelectorAll<HTMLElement>('[data-faq-item]');
+
+  let activeCat = 'all';
+
+  function filterFaqs() {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    blocks.forEach((b) => {
+      const cat = b.dataset.catBlock || '';
+      const catMatch = activeCat === 'all' || cat === activeCat;
+      b.style.display = catMatch ? '' : 'none';
+    });
+    items.forEach((el) => {
+      const txt = (el.dataset.text || '').toLowerCase();
+      el.style.display = !q || txt.includes(q) ? '' : 'none';
+    });
+  }
+
+  catBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      catBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      activeCat = btn.dataset.cat || 'all';
+      filterFaqs();
+    });
+  });
+
+  searchInput?.addEventListener('input', filterFaqs);
+</script>
+
+<style>
+  .faq-filter-bar {
+    margin-top: 22px;
+    padding: 18px 20px;
+    display: grid;
+    gap: 14px;
+  }
+
+  .faq-search-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .faq-search-label input {
+    flex: 1;
+    min-width: 240px;
+    padding: 9px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(234, 88, 12, 0.25);
+    background: #ffffff;
+  }
+
+  .faq-cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill-btn {
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(24, 24, 27, 0.12);
+    background: #ffffff;
+    color: var(--ink-dark-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pill-btn.is-active,
+  .pill-btn:hover {
+    background: #ea580c;
+    border-color: #ea580c;
+    color: #ffffff;
+  }
+
+  .faq-cat-block {
+    margin-bottom: 36px;
+  }
+
+  .faq-cat-title {
+    margin: 0 0 16px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--ink-dark);
+  }
+
+  .faq-cat-title span {
+    color: #ea580c;
+  }
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .faq-card {
+    padding: 20px;
+  }
+
+  .faq-card--hot {
+    background: linear-gradient(145deg, #fffaf5, #fff3e6);
+    border-color: rgba(234, 88, 12, 0.3);
+  }
+
+  .faq-card h3,
+  .faq-summary {
+    margin: 10px 0 8px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .faq-summary {
+    margin-top: 0;
+  }
+
+  .faq-card p,
+  .faq-ans {
+    margin: 8px 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-dark-secondary);
+    line-height: 1.65;
+  }
+
+  .faq-rel-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #ea580c;
+  }
+
+  @media (max-width: 768px) {
+    .faq-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

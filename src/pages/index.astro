@@ -1,0 +1,752 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FeaturePodium from '@/components/FeaturePodium.astro';
+import TelemetryCenter from '@/components/TelemetryCenter.astro';
+import AnnualSplit from '@/components/AnnualSplit.astro';
+import RankLedger from '@/components/RankLedger.astro';
+import RankSelector from '@/components/RankSelector.astro';
+import BrandTrack from '@/components/BrandTrack.astro';
+import PlanMatrix from '@/components/PlanMatrix.astro';
+import RankMethodology from '@/components/RankMethodology.astro';
+import EvidencePanel from '@/components/EvidencePanel.astro';
+import { BRANDS, getFeaturedBrand } from '@/data/brands';
+import { getRankingBySlug } from '@/data/rankings';
+import { FAQS } from '@/data/faqs';
+import { TOOLS_NAV } from '@/data/navigation';
+
+const featured = getFeaturedBrand();
+const masterBrands = getRankingBySlug('kexue-shangwang')!.getEntries();
+const stableBrands = getRankingBySlug('wending-jichang')!.getEntries().slice(0, 5);
+const fastBrands = getRankingBySlug('gaosu-jichang')!.getEntries().slice(0, 5);
+const cheapBrands = getRankingBySlug('pianyi-jichang')!.getEntries().slice(0, 5);
+const valueBrands = getRankingBySlug('xingjiabi-jichang')!.getEntries().slice(0, 5);
+const aiBrands = getRankingBySlug('ai-jichang')!.getEntries().slice(0, 5);
+const iplcBrands = getRankingBySlug('iplc-jichang')!.getEntries();
+
+const researchPosts = (await getCollection('research')).filter((p) => p.data.status === 'published');
+const guidePosts = (await getCollection('guides')).filter((p) => p.data.status === 'published');
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '科学上网榜 12家机场推荐名录',
+  itemListElement: masterBrands.map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: b.name,
+    url: `https://kexueonlinerank.blog/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="科学上网榜｜2026–2027机场推荐榜与梯子选购决策平台"
+  description="科学上网榜（kexueonlinerank.blog）是独立中文科学上网排行榜与机场选购决策平台，收录边缘节点等12家品牌真实档案、套餐每GB成本与客观条件排行。"
+  canonicalPath="/"
+  jsonLd={itemListSchema}
+>
+  <!-- 1. 电影级竞速 Hero（含 2. 边缘节点 3D 品牌展台 & 3D 主仪表） -->
+  <FeaturePodium />
+
+  <!-- 2. 边缘节点独立 3D 重点推荐通道 -->
+  <section class="cockpit-band cockpit-band--ceramic" id="edge-spotlight-band">
+    <div class="container">
+      <div class="glass-pod spotlight-pod">
+        <div class="sp-left">
+          <span class="pill-badge pill-badge--amber mono">唯一商业主推 · 3D 品牌展台</span>
+          <h2>边缘节点 · 全线 IPLC 专线与多终端不限设备方案</h2>
+          <p>
+            标准月付 ¥22/120GB（1x 全节点倍率，折合 ¥0.183/GB），限时年付 ¥108/年（45GB/月），并配备 ¥100/100GB 不限时一次性冷备流量包。
+          </p>
+        </div>
+        <div class="sp-right">
+          <a
+            href={featured.registerUrl}
+            target="_blank"
+            rel="sponsored nofollow noopener noreferrer"
+            class="cockpit-btn cockpit-btn--amber"
+          >
+            前往边缘节点官网 ↗
+          </a>
+          <a href="/brands/bianyuan-jiedian/" class="cockpit-btn cockpit-btn--glass">完整核验档案</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 动态仪表演示中心 + 7. 竞速演示轨道 + 8. 网络趋势可视化 -->
+  <section class="cockpit-band cockpit-band--dark" id="telemetry-center">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">TELEMETRY & RACING DEMO CENTER</span>
+          <h2 class="band-title">动态网络状态仪表盘与竞速演示中心</h2>
+          <p class="band-desc">
+            严格分离「模拟演示模式」与「真实监测模式」。模拟数据仅用于展示驾驶舱交互，绝不冒充任何机场的真实测量结果。
+          </p>
+        </div>
+      </div>
+      <TelemetryCenter />
+    </div>
+  </section>
+
+  <!-- 4 & 5. 2027 与 2026 年度机场推荐榜 -->
+  <section class="cockpit-band cockpit-band--ceramic" id="annual-cockpit">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">ANNUAL LEADERBOARDS · 2027 / 2026</span>
+          <h2 class="band-title">2027 与 2026 年度机场推荐榜</h2>
+          <p class="band-desc">按年度维度区分前沿专线演进与历史套餐价格基准。</p>
+        </div>
+        <a href="/annual/" class="cockpit-btn cockpit-btn--ceramic cockpit-btn--sm">年度排行榜总览 →</a>
+      </div>
+      <AnnualSplit />
+    </div>
+  </section>
+
+  <!-- 6. 机场纵向推荐展示（12家立体名录） -->
+  <section class="cockpit-band cockpit-band--titanium" id="cockpit-leaderboard">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">MASTER DIRECTORY · 12 VERIFIED BRANDS</span>
+          <h2 class="band-title">12家机场立体竞速选购名录</h2>
+          <p class="band-desc">
+            仅「边缘节点」为唯一主推品牌；其余 11 家为普通收录，不设次推。所有注册入口保持原始参数。
+          </p>
+        </div>
+        <a href="/rankings/kexue-shangwang/" class="cockpit-btn cockpit-btn--sapphire cockpit-btn--sm">进入科学上网综合榜 →</a>
+      </div>
+      <RankLedger brands={masterBrands} />
+    </div>
+  </section>
+
+  <!-- 分类排行榜驾驶舱选择器 -->
+  <section class="cockpit-band cockpit-band--ceramic" id="category-cockpit">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">19 SPECIALIZED CHANNELS</span>
+          <h2 class="band-title">分类排行榜驾驶舱矩阵</h2>
+          <p class="band-desc">覆盖年度榜、客观价格榜、AI 专题与客户端适配榜。</p>
+        </div>
+        <a href="/rankings/" class="cockpit-btn cockpit-btn--ceramic cockpit-btn--sm">全部 19 个专题榜单 →</a>
+      </div>
+      <RankSelector />
+    </div>
+  </section>
+
+  <!-- 9. 稳定机场 & 10. 高速机场 & 11. 便宜机场 & 12. 性价比机场 & 13. AI机场专题 -->
+  <section class="cockpit-band cockpit-band--dark" id="topic-specials">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">SPECIALIZED TELEMETRY TOPICS</span>
+          <h2 class="band-title">五大核心选购专题通道</h2>
+          <p class="band-desc">稳定、高速、便宜（客观升序）、性价比（每GB升序）与 AI 访问五大高频场景分流。</p>
+        </div>
+      </div>
+
+      <div class="topics-cockpit-grid">
+        <div class="glass-pod topic-pod">
+          <span class="pill-badge pill-badge--sapphire mono">09 · 稳定专线</span>
+          <h3>稳定机场专题</h3>
+          <ul class="tp-list">
+            {stableBrands.map((b, i) => (
+              <li><span class="mono">{i + 1}</span><a href={`/brands/${b.slug}/`}>{b.name}</a><small>{b.lineCategory}</small></li>
+            ))}
+          </ul>
+          <a href="/rankings/wending-jichang/" class="cockpit-btn cockpit-btn--glass cockpit-btn--sm">查看稳定榜 →</a>
+        </div>
+
+        <div class="glass-pod topic-pod">
+          <span class="pill-badge pill-badge--sapphire mono">10 · 高速架构</span>
+          <h3>高速机场专题</h3>
+          <ul class="tp-list">
+            {fastBrands.map((b, i) => (
+              <li><span class="mono">{i + 1}</span><a href={`/brands/${b.slug}/`}>{b.name}</a><small>{b.protocols[0]}</small></li>
+            ))}
+          </ul>
+          <a href="/rankings/gaosu-jichang/" class="cockpit-btn cockpit-btn--glass cockpit-btn--sm">查看高速榜 →</a>
+        </div>
+
+        <div class="glass-pod topic-pod">
+          <span class="pill-badge pill-badge--amber mono">11 · 客观最低价</span>
+          <h3>便宜机场专题</h3>
+          <ul class="tp-list">
+            {cheapBrands.map((b, i) => (
+              <li><span class="mono">{i + 1}</span><a href={`/brands/${b.slug}/`}>{b.name}</a><small class="mono">¥{b.minMonthlyPriceCny}/月</small></li>
+            ))}
+          </ul>
+          <a href="/rankings/pianyi-jichang/" class="cockpit-btn cockpit-btn--glass cockpit-btn--sm">查看便宜榜 →</a>
+        </div>
+
+        <div class="glass-pod topic-pod">
+          <span class="pill-badge pill-badge--amber mono">12 · 每GB单价</span>
+          <h3>性价比机场专题</h3>
+          <ul class="tp-list">
+            {valueBrands.map((b, i) => {
+              const minGb = Math.min(...b.plans.map((p) => p.costPerGbCny));
+              return (
+                <li><span class="mono">{i + 1}</span><a href={`/brands/${b.slug}/`}>{b.name}</a><small class="mono">¥{minGb.toFixed(3)}/GB</small></li>
+              );
+            })}
+          </ul>
+          <a href="/rankings/xingjiabi-jichang/" class="cockpit-btn cockpit-btn--glass cockpit-btn--sm">查看性价比榜 →</a>
+        </div>
+
+        <div class="glass-pod topic-pod topic-pod--wide">
+          <span class="pill-badge pill-badge--sapphire mono">13 · AI ACCESS</span>
+          <h3>AI 机场专题（ChatGPT / Claude / Gemini 地区覆盖）</h3>
+          <ul class="tp-list">
+            {aiBrands.map((b, i) => (
+              <li><span class="mono">{i + 1}</span><a href={`/brands/${b.slug}/`}>{b.name}</a><small>{b.regions.slice(0, 4).join('、')}</small></li>
+            ))}
+          </ul>
+          <a href="/rankings/ai-jichang/" class="cockpit-btn cockpit-btn--sapphire cockpit-btn--sm">进入 AI机场选购榜 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. 3D品牌滑动展示 -->
+  <section class="cockpit-band cockpit-band--ceramic" id="brand-3d-carousel">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">3D BRAND CAROUSEL</span>
+          <h2 class="band-title">12家品牌立体滑动展台</h2>
+        </div>
+        <a href="/brands/" class="cockpit-btn cockpit-btn--ceramic cockpit-btn--sm">进入品牌数据库 →</a>
+      </div>
+      <BrandTrack />
+    </div>
+  </section>
+
+  <!-- 15. 套餐动态对比工作台（含交互条件筛选） -->
+  <section class="cockpit-band cockpit-band--titanium" id="plan-workbench">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">DYNAMIC PLAN WORKBENCH</span>
+          <h2 class="band-title">套餐动态对比与条件筛选工作台</h2>
+          <p class="band-desc">按预算上限、线路类型与不限设备条件实时筛选，下方提供全部已核验套餐明细。</p>
+        </div>
+        <a href="/tools/" class="cockpit-btn cockpit-btn--sapphire cockpit-btn--sm">打开全部 8 款工具 →</a>
+      </div>
+
+      <div class="ceramic-pod filter-cockpit-bar">
+        <label class="fc-field">
+          <span>最高月付预算</span>
+          <select id="home-max-price">
+            <option value="all">全部价格</option>
+            <option value="15">¥15/月以内</option>
+            <option value="25">¥25/月以内</option>
+            <option value="50">¥50/月以内</option>
+          </select>
+        </label>
+        <label class="fc-field">
+          <span>线路架构</span>
+          <select id="home-line-type">
+            <option value="all">全部线路</option>
+            <option value="IPLC专线">IPLC专线</option>
+            <option value="IEPL专线">IEPL专线</option>
+            <option value="IPLC/IEPL专线">IPLC/IEPL专线</option>
+            <option value="BGP中转+IEPL">BGP中转+IEPL</option>
+            <option value="中转/专线混合">中转/专线混合</option>
+          </select>
+        </label>
+        <label class="fc-field">
+          <input type="checkbox" id="home-unlimited-dev" />
+          <span>仅看明确“不限设备”</span>
+        </label>
+      </div>
+
+      <div class="filter-cockpit-results" id="home-filter-results">
+        {BRANDS.map((b) => (
+          <div
+            class:list={['ceramic-pod cockpit-filter-card', { 'is-featured': b.isFeatured }]}
+            data-price={b.minMonthlyPriceCny ?? 999}
+            data-line={b.lineCategory}
+            data-unlimited={b.deviceLimit.includes('不限') ? 'true' : 'false'}
+          >
+            <div class="cfc-head">
+              <strong>{b.name}</strong>
+              <span class="mono">{b.minMonthlyPriceCny ? `¥${b.minMonthlyPriceCny}/月起` : '年付入门'}</span>
+            </div>
+            <div class="cfc-meta">{b.lineCategory} · {b.deviceLimit.includes('不限') ? '不限设备' : '设备规则见档案'}</div>
+            <div class="cfc-links">
+              <a href={`/brands/${b.slug}/`}>档案</a>
+              <a
+                href={b.registerUrl}
+                target="_blank"
+                rel={b.isFeatured ? 'sponsored nofollow noopener noreferrer' : 'nofollow noopener noreferrer'}
+              >
+                注册入口 ↗
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style="margin-top: 26px;">
+        <PlanMatrix />
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. 网络线路资料比较 & 17. 客户端兼容性中心 -->
+  <section class="cockpit-band cockpit-band--ceramic" id="lines-and-clients">
+    <div class="container two-col-cockpit">
+      <div class="ceramic-pod info-hub-pod">
+        <span class="band-kicker">16 · IPLC / IEPL LINE COMPARISON</span>
+        <h3>网络线路资料比较</h3>
+        <p class="ih-desc">筛选明确披露采用 IPLC / IEPL 专线的服务商，规避普通公网出口晚高峰拥塞。</p>
+        <ul class="ih-list">
+          {iplcBrands.map((b) => (
+            <li>
+              <a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a>
+              <span>{b.lineType}</span>
+            </li>
+          ))}
+        </ul>
+        <a href="/rankings/iplc-jichang/" class="cockpit-btn cockpit-btn--ceramic cockpit-btn--sm">查看专线比较榜 →</a>
+      </div>
+
+      <div class="ceramic-pod info-hub-pod">
+        <span class="band-kicker">17 · CLIENT COMPATIBILITY HUB</span>
+        <h3>客户端兼容性与实用工具中心</h3>
+        <p class="ih-desc">覆盖 Clash Verge Rev、Mihomo、Shadowrocket（小火箭）、v2rayN 与 Sing-box。</p>
+        <div class="tools-pill-grid">
+          {TOOLS_NAV.map((t) => (
+            <a href={t.href} class="tool-pill-link">{t.label}</a>
+          ))}
+        </div>
+        <a href="/tools/client-compatibility/" class="cockpit-btn cockpit-btn--sapphire cockpit-btn--sm">打开客户端适配查询器 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18. 深度研究文章 & 19. 热门FAQ -->
+  <section class="cockpit-band cockpit-band--titanium" id="research-and-faq">
+    <div class="container">
+      <!-- V3.0 首页SEO核心导读与选择标准板块 -->
+      <div class="seo-editorial-grid">
+        <article class="ceramic-pod seo-ed-card">
+          <span class="band-kicker">CORE GUIDE · 科学上网核心导读</span>
+          <h3>科学上网榜选择标准与梯子推荐导读</h3>
+          <p>
+            选购科学上网工具的核心在于匹配“真实月均流量 + 本地宽带入口 + 协议抗干扰能力”。传统一键 VPN 易受公网拥塞影响且常将国内流量绕路；而「机场订阅 + Clash Verge Rev / Shadowrocket」依托规则分流与 IPLC/IEPL 专线，可在不拖慢国内访问的前提下稳定访问海外学术、AI 与流媒体资源。
+          </p>
+          <div class="seo-ed-links">
+            <a href="/rankings/kexue-shangwang/">科学上网综合榜 →</a>
+            <a href="/rankings/tizi-tuijian/">梯子推荐榜导读 →</a>
+          </div>
+        </article>
+
+        <article class="ceramic-pod seo-ed-card">
+          <span class="band-kicker">STABILITY & VERIFICATION · 稳定检测与核验</span>
+          <h3>稳定机场检测方法与品牌核验记录</h3>
+          <p>
+            判断机场是否稳定不能轻信白天空闲期单次测速，而应在 20:00–23:00 晚高峰连续观察电信/联通/移动本地宽带下的丢包与缓冲表现。本站对 12 家收录品牌实行档案核验与变更留痕制度，未获一手确认的字段明确标为「待核验」，并提供 12 大分类 60 组去重 FAQ 辅助排坑。
+          </p>
+          <div class="seo-ed-links">
+            <a href="/methodology/">稳定检测与评价方法 →</a>
+            <a href="/changelog/">品牌数据核验记录 →</a>
+            <a href="/faq/">12大分类 FAQ 中心 →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="container two-col-cockpit" style="margin-top: 28px;">
+      <div>
+        <div class="band-header">
+          <div>
+            <span class="band-kicker">18 · DEEP RESEARCH (10,000+ HANZI)</span>
+            <h2 class="band-title">深度研究文章</h2>
+          </div>
+          <a href="/research/" class="cockpit-btn cockpit-btn--ceramic cockpit-btn--sm">全部研究 →</a>
+        </div>
+        <div class="article-stack">
+          {[...researchPosts, ...guidePosts].map((post) => {
+            const prefix = post.collection === 'research' ? '/research/' : '/guides/';
+            return (
+              <a href={`${prefix}${post.id}/`} class="ceramic-pod article-pod">
+                <span class="pill-badge pill-badge--ceramic">{post.data.category}</span>
+                <h3>{post.data.title}</h3>
+                <p>{post.data.description}</p>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <div class="band-header">
+          <div>
+            <span class="band-kicker">19 · FREQUENTLY ASKED QUESTIONS</span>
+            <h2 class="band-title">热门 FAQ</h2>
+          </div>
+          <a href="/faq/" class="cockpit-btn cockpit-btn--ceramic cockpit-btn--sm">全部 FAQ →</a>
+        </div>
+        <div class="faq-cockpit-stack">
+          {FAQS.slice(0, 6).map((f) => (
+            <details class="ceramic-pod faq-cockpit-item">
+              <summary>{f.question}</summary>
+              <p>{f.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 20. 信息更新及数据来源（含四层方法论） -->
+  <section class="cockpit-band cockpit-band--ceramic" id="sources-and-methodology">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">20 · METHODOLOGY & DATA DISCLOSURE</span>
+          <h2 class="band-title">评价方法、信息更新及数据来源</h2>
+        </div>
+        <a href="/changelog/" class="cockpit-btn cockpit-btn--ceramic cockpit-btn--sm">查看更新记录 →</a>
+      </div>
+      <RankMethodology />
+      <div style="margin-top: 20px;">
+        <EvidencePanel />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initCockpitDashboard } from '@/scripts/dashboard-controller';
+  import { initCockpitFilters } from '@/scripts/ranking-engine';
+  initCockpitDashboard();
+  initCockpitFilters();
+</script>
+
+<style>
+  .spotlight-pod {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 26px 28px;
+    background: linear-gradient(135deg, #fffaf5, #fff2e4);
+    border-color: rgba(234, 88, 12, 0.35);
+  }
+
+  .sp-left h2 {
+    margin: 10px 0 8px;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--ink-light);
+  }
+
+  .sp-left p {
+    margin: 0;
+    max-width: 66ch;
+    font-size: 0.9rem;
+    color: var(--ink-light-muted);
+  }
+
+  .sp-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .topics-cockpit-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .topic-pod {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .topic-pod--wide {
+    grid-column: span 4;
+  }
+
+  .topic-pod h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 900;
+  }
+
+  .tp-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .tp-list li {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: #faf7f3;
+  }
+
+  .tp-list span {
+    color: var(--sapphire-glow);
+    font-weight: 800;
+  }
+
+  .tp-list small {
+    color: var(--ink-light-muted);
+    font-size: 0.76rem;
+  }
+
+  .filter-cockpit-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+
+  .fc-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .fc-field select {
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(234, 88, 12, 0.25);
+    background: #ffffff;
+    color: var(--ink-dark);
+    font-family: inherit;
+  }
+
+  .filter-cockpit-results {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .cockpit-filter-card {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cockpit-filter-card.is-featured {
+    background: linear-gradient(145deg, #fffaf5, #fff2e4);
+    border-color: rgba(234, 88, 12, 0.35);
+    color: var(--ink-dark);
+  }
+
+  .cfc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .cfc-meta {
+    font-size: 0.78rem;
+    opacity: 0.76;
+  }
+
+  .cfc-links {
+    display: flex;
+    gap: 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--sapphire-glow);
+  }
+
+  .cockpit-filter-card.is-featured .cfc-links {
+    color: var(--amber-bright);
+  }
+
+  .seo-editorial-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .seo-ed-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .seo-ed-card h3 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 900;
+  }
+
+  .seo-ed-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-dark-secondary);
+    line-height: 1.7;
+  }
+
+  .seo-ed-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 4px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #ea580c;
+  }
+
+  .two-col-cockpit {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+
+  .info-hub-pod {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .info-hub-pod h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 900;
+  }
+
+  .ih-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-dark-secondary);
+  }
+
+  .ih-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .ih-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(11, 19, 36, 0.03);
+    font-size: 0.86rem;
+  }
+
+  .tools-pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tool-pill-link {
+    padding: 7px 13px;
+    border-radius: var(--radius-pill);
+    background: #fff7ed;
+    border: 1px solid rgba(234, 88, 12, 0.2);
+    color: #c2410c;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .tool-pill-link:hover {
+    background: #ea580c;
+    color: #ffffff;
+  }
+
+  .article-stack,
+  .faq-cockpit-stack {
+    display: grid;
+    gap: 12px;
+  }
+
+  .article-pod {
+    padding: 20px;
+  }
+
+  .article-pod h3 {
+    margin: 10px 0 6px;
+    font-size: 1.06rem;
+    font-weight: 900;
+  }
+
+  .article-pod p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-dark-secondary);
+  }
+
+  .faq-cockpit-item {
+    padding: 15px 18px;
+  }
+
+  .faq-cockpit-item summary {
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.94rem;
+  }
+
+  .faq-cockpit-item p {
+    margin: 8px 0 0;
+    font-size: 0.86rem;
+    color: var(--ink-dark-secondary);
+  }
+
+  @media (max-width: 1100px) {
+    .topics-cockpit-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .topic-pod--wide {
+      grid-column: span 2;
+    }
+    .filter-cockpit-results {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 860px) {
+    .two-col-cockpit,
+    .seo-editorial-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .topics-cockpit-grid,
+    .filter-cockpit-results {
+      grid-template-columns: 1fr;
+    }
+    .topic-pod--wide {
+      grid-column: span 1;
+    }
+  }
+</style>

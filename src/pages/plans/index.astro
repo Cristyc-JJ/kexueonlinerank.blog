@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PlanMatrix from '@/components/PlanMatrix.astro';
+import EvidencePanel from '@/components/EvidencePanel.astro';
+---
+
+<BaseLayout
+  title="套餐对比工作台（12家机场价格与每GB成本对照）"
+  description="结构化对比12家机场的月付、年付及一次性不限时流量套餐，自动核算折算月均成本与每GB流量单价。"
+  canonicalPath="/plans/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '套餐对比', href: '/plans/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 40px;">
+    <div class="container">
+      <span class="band-kicker">PLAN COMPARISON WORKBENCH</span>
+      <h1 class="band-title" style="color: var(--ink-light);">12家机场套餐结构化对比工作台</h1>
+      <p class="band-desc" style="color: var(--ink-light-muted);">
+        统一口径对比原始售价、计费周期、流量重置规则、倍率与每GB单价。
+      </p>
+      <div style="margin-top: 16px;">
+        <a href="/tools/cost-per-gb/" class="cockpit-btn cockpit-btn--sapphire cockpit-btn--sm">打开每GB成本计算器 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <PlanMatrix />
+      <div style="margin-top: 28px;">
+        <EvidencePanel />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

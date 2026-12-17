@@ -1,0 +1,456 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PlanMatrix from './PlanMatrix.astro';
+
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  category: string;
+  targetKeyword: string;
+  researchScope: string;
+  keyConclusion: string;
+  publishedAt: string;
+  updatedAt: string;
+  sources: string[];
+  limitations: string;
+  revisions: { date: string; note: string }[];
+  faqs: { q: string; a: string }[];
+  headings: HeadingItem[];
+  canonicalPath: string;
+  sectionLabel: '榜单研究' | '使用指南';
+  sectionHref: string;
+}
+
+const {
+  title,
+  description,
+  category,
+  targetKeyword,
+  researchScope,
+  keyConclusion,
+  publishedAt,
+  updatedAt,
+  sources,
+  limitations,
+  revisions,
+  faqs,
+  headings,
+  canonicalPath,
+  sectionLabel,
+  sectionHref,
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'zh-CN',
+  datePublished: publishedAt,
+  dateModified: updatedAt,
+  mainEntityOfPage: `https://kexueonlinerank.blog${canonicalPath}`,
+  publisher: {
+    '@type': 'Organization',
+    name: '科学上网榜',
+    url: 'https://kexueonlinerank.blog/',
+  },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  publishedTime={publishedAt}
+  modifiedTime={updatedAt}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: sectionLabel, href: sectionHref },
+    { name: title, href: canonicalPath },
+  ]}
+  jsonLd={articleSchema}
+>
+  <article class="cockpit-article">
+    <header class="cockpit-band cockpit-band--dark article-cockpit-hero">
+      <div class="container">
+        <div class="ah-meta">
+          <span class="pill-badge pill-badge--sapphire">{category}</span>
+          <span class="mono">核心词：{targetKeyword}</span>
+          <span class="mono">发布：{publishedAt}</span>
+          <span class="mono">更新：{updatedAt}</span>
+        </div>
+        <h1 class="ah-title">{title}</h1>
+        <p class="ah-desc">{description}</p>
+
+        <div class="ah-brief-grid">
+          <div class="glass-pod brief-pod">
+            <h2>榜单研究范围</h2>
+            <p>{researchScope}</p>
+          </div>
+          <div class="glass-pod brief-pod brief-pod--amber">
+            <h2>核心比较结论</h2>
+            <p>{keyConclusion}</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="cockpit-band cockpit-band--ceramic">
+      <div class="container article-cockpit-body">
+        <aside class="article-toc-col" aria-label="文章目录与榜单索引">
+          <div class="ceramic-pod toc-pod">
+            <div class="toc-pod-head">文章目录</div>
+            <nav class="toc-pod-nav">
+              {tocHeadings.map((h) => (
+                <a href={`#${h.slug}`} class:list={['toc-pod-link', { 'is-sub': h.depth === 3 }]}>
+                  {h.text}
+                </a>
+              ))}
+            </nav>
+            <div class="toc-pod-extra">
+              <div class="toc-pod-head">快速驾驶舱入口</div>
+              <a href="/rankings/kexue-shangwang/" class="toc-quick">科学上网综合榜</a>
+              <a href="/rankings/2027-jichang/" class="toc-quick">2027机场推荐榜</a>
+              <a href="/brands/bianyuan-jiedian/" class="toc-quick">边缘节点档案（主推）</a>
+              <a href="/tools/cost-per-gb/" class="toc-quick">每GB流量成本计算器</a>
+            </div>
+          </div>
+        </aside>
+
+        <div class="article-main-col">
+          <div class="ceramic-pod prose-pod">
+            <slot />
+          </div>
+
+          <section class="ceramic-pod extra-pod" id="verified-price-table">
+            <h2>12家品牌已核验参考价格对照表</h2>
+            <p class="extra-sub">以下价格基于 2026-12-17 公开资料整理，未核验字段已明确标注。</p>
+            <PlanMatrix />
+          </section>
+
+          <section class="ceramic-pod extra-pod" id="sources-and-limitations">
+            <h2>数据来源、推荐依据与适用限制</h2>
+            <div class="extra-two">
+              <div class="extra-sub-card">
+                <h3>数据来源与推荐依据</h3>
+                <ul>
+                  {sources.map((s) => <li>{s}</li>)}
+                  <li>商业主推说明：边缘节点为全站唯一主推品牌；客观价格排序不受推广关系影响。</li>
+                </ul>
+              </div>
+              <div class="extra-sub-card">
+                <h3>适用限制</h3>
+                <p>{limitations}</p>
+              </div>
+            </div>
+          </section>
+
+          {faqs.length > 0 && (
+            <section class="ceramic-pod extra-pod" id="article-faq">
+              <h2>延伸问答（独立 FAQ）</h2>
+              <div class="faq-stack">
+                {faqs.map((item) => (
+                  <details class="faq-pill" open>
+                    <summary>{item.q}</summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section class="ceramic-pod extra-pod" id="revision-log">
+            <h2>内容修订记录</h2>
+            <ul class="rev-stack">
+              {revisions.map((r) => (
+                <li><span class="mono">{r.date}</span> {r.note}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-cockpit-hero {
+    padding-block: 44px;
+  }
+
+  .ah-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.8rem;
+    color: var(--ink-light-muted);
+    margin-bottom: 14px;
+  }
+
+  .ah-title {
+    margin: 0 0 14px;
+    font-size: clamp(1.75rem, 3.2vw, 2.7rem);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--ink-light);
+  }
+
+  .ah-desc {
+    margin: 0 0 24px;
+    font-size: 1rem;
+    color: var(--ink-light-muted);
+    max-width: 75ch;
+  }
+
+  .ah-brief-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .brief-pod {
+    padding: 18px 20px;
+  }
+
+  .brief-pod--amber {
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+
+  .brief-pod h2 {
+    margin: 0 0 6px;
+    font-size: 0.88rem;
+    color: var(--sapphire-glow);
+  }
+
+  .brief-pod--amber h2 {
+    color: var(--amber-bright);
+  }
+
+  .brief-pod p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-light-muted);
+  }
+
+  .article-cockpit-body {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .article-toc-col {
+    position: sticky;
+    top: calc(var(--header-height) + 56px);
+  }
+
+  .toc-pod {
+    overflow: hidden;
+  }
+
+  .toc-pod-head {
+    padding: 12px 16px;
+    background: #fff7ed;
+    color: #c2410c;
+    border-bottom: 1px solid rgba(234, 88, 12, 0.15);
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  .toc-pod-nav {
+    display: grid;
+    padding: 12px 16px;
+    gap: 8px;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
+  .toc-pod-link {
+    font-size: 0.83rem;
+    color: var(--ink-dark-secondary);
+    line-height: 1.4;
+  }
+
+  .toc-pod-link.is-sub {
+    padding-left: 12px;
+    font-size: 0.78rem;
+    color: var(--ink-dark-muted);
+  }
+
+  .toc-pod-link:hover {
+    color: var(--sapphire-core);
+  }
+
+  .toc-quick {
+    display: block;
+    padding: 10px 16px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(11, 19, 36, 0.06);
+  }
+
+  .toc-quick:hover {
+    color: var(--sapphire-core);
+  }
+
+  .article-main-col {
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+  }
+
+  .prose-pod {
+    padding: 34px;
+    font-size: 1rem;
+    line-height: 1.82;
+  }
+
+  .prose-pod :global(h2) {
+    margin: 34px 0 14px;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--cockpit-deep);
+    scroll-margin-top: 120px;
+  }
+
+  .prose-pod :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .prose-pod :global(h3) {
+    margin: 22px 0 10px;
+    font-size: 1.12rem;
+    font-weight: 800;
+    scroll-margin-top: 120px;
+  }
+
+  .prose-pod :global(p) {
+    margin: 0 0 16px;
+  }
+
+  .prose-pod :global(ul),
+  .prose-pod :global(ol) {
+    margin: 0 0 16px;
+    padding-left: 22px;
+  }
+
+  .prose-pod :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 0.9rem;
+    display: block;
+    overflow-x: auto;
+  }
+
+  .prose-pod :global(th),
+  .prose-pod :global(td) {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(11, 19, 36, 0.1);
+    text-align: left;
+  }
+
+  .prose-pod :global(th) {
+    background: var(--cockpit-deep);
+    color: var(--ink-light);
+  }
+
+  .extra-pod {
+    padding: 26px;
+  }
+
+  .extra-pod h2 {
+    margin: 0 0 12px;
+    font-size: 1.24rem;
+    font-weight: 900;
+  }
+
+  .extra-sub {
+    margin: 0 0 14px;
+    font-size: 0.86rem;
+    color: var(--ink-dark-muted);
+  }
+
+  .extra-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .extra-sub-card {
+    padding: 16px;
+    border-radius: 14px;
+    background: rgba(11, 19, 36, 0.03);
+  }
+
+  .extra-sub-card h3 {
+    margin: 0 0 8px;
+    font-size: 0.98rem;
+  }
+
+  .faq-stack {
+    display: grid;
+    gap: 10px;
+  }
+
+  .faq-pill {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(11, 19, 36, 0.03);
+  }
+
+  .faq-pill summary {
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .faq-pill p {
+    margin: 8px 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-dark-secondary);
+  }
+
+  .rev-stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    font-size: 0.9rem;
+  }
+
+  .rev-stack span {
+    color: var(--sapphire-core);
+    font-weight: 700;
+    margin-right: 10px;
+  }
+
+  @media (max-width: 1024px) {
+    .article-cockpit-body {
+      grid-template-columns: 1fr;
+    }
+    .article-toc-col {
+      position: static;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ah-brief-grid,
+    .extra-two {
+      grid-template-columns: 1fr;
+    }
+    .prose-pod {
+      padding: 20px 16px;
+    }
+  }
+</style>

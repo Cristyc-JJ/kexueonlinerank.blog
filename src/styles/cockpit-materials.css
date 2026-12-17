@@ -1,0 +1,106 @@
+/* 统一浅色磨砂玻璃与竞速橙材质 */
+.glass-pod,
+.ceramic-pod {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 249, 243, 0.94) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(234, 88, 12, 0.14);
+  border-radius: var(--radius-cockpit);
+  box-shadow: var(--shadow-cockpit);
+  color: var(--ink-dark);
+}
+
+.titanium-bezel {
+  background: linear-gradient(135deg, #ffffff 0%, #f5efe8 100%);
+  border-radius: var(--radius-cockpit);
+  box-shadow: var(--shadow-ceramic);
+}
+
+.optical-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.optical-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20% auto -20%;
+  height: 65%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(249, 115, 22, 0.08), transparent 68%);
+  pointer-events: none;
+}
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.pill-badge--sapphire,
+.pill-badge--ceramic,
+.pill-badge--amber {
+  background: rgba(249, 115, 22, 0.12);
+  color: #c2410c;
+  border: 1px solid rgba(234, 88, 12, 0.25);
+}
+
+.pill-badge--demo {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid rgba(234, 88, 12, 0.3);
+}
+
+/* 统一竞速橙 & 浅色玻璃按钮 */
+.cockpit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.cockpit-btn--sapphire,
+.cockpit-btn--amber,
+.cockpit-btn--ceramic {
+  background: linear-gradient(135deg, #ea580c, #f97316);
+  color: #ffffff;
+  box-shadow: var(--shadow-glow-blue);
+}
+
+.cockpit-btn--sapphire:hover,
+.cockpit-btn--amber:hover,
+.cockpit-btn--ceramic:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 32px rgba(234, 88, 12, 0.36);
+}
+
+.cockpit-btn--glass,
+.cockpit-btn--outline-dark {
+  background: #ffffff;
+  border-color: rgba(24, 24, 27, 0.14);
+  color: var(--ink-dark);
+}
+
+.cockpit-btn--glass:hover,
+.cockpit-btn--outline-dark:hover {
+  background: #fff7ed;
+  border-color: rgba(234, 88, 12, 0.42);
+  color: #c2410c;
+}
+
+.cockpit-btn--sm {
+  padding: 8px 15px;
+  font-size: 0.82rem;
+}

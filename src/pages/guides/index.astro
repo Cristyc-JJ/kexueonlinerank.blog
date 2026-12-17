@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { TOOLS_NAV } from '@/data/navigation';
+
+const guides = (await getCollection('guides')).filter((p) => p.data.status === 'published');
+---
+
+<BaseLayout
+  title="使用指南与客户端配置"
+  description="科学上网客户端选型、Mihomo/Sing-box内核对比、Shadowrocket设置及多设备分流实战指南。"
+  canonicalPath="/guides/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '使用指南', href: '/guides/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 40px;">
+    <div class="container">
+      <span class="band-kicker">CLIENT & USAGE GUIDES</span>
+      <h1 class="band-title" style="color: var(--ink-light);">使用指南与客户端教程</h1>
+      <p class="band-desc" style="color: var(--ink-light-muted);">所有正式指南均执行万字深度标准，并配套本地实用计算与筛选工具。</p>
+    </div>
+  </section>
+
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <div class="guides-grid">
+        {guides.map((g) => (
+          <a href={`/guides/${g.id}/`} class="ceramic-pod guide-card">
+            <span class="pill-badge pill-badge--ceramic">{g.data.category}</span>
+            <h2>{g.data.title}</h2>
+            <p>{g.data.description}</p>
+            <span class="mono" style="color: var(--sapphire-core); font-weight: 700;">阅读完整指南 →</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="ceramic-pod tools-strip">
+        <h2>配套实用工具</h2>
+        <div class="tools-links">
+          {TOOLS_NAV.map((t) => (
+            <a href={t.href} class="cockpit-btn cockpit-btn--outline-dark cockpit-btn--sm">{t.label}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .guides-grid {
+    display: grid;
+    gap: 18px;
+  }
+  .guide-card {
+    padding: 26px;
+    display: grid;
+    gap: 10px;
+  }
+  .guide-card h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 900;
+  }
+  .guide-card p {
+    margin: 0;
+    color: var(--ink-dark-secondary);
+  }
+  .tools-strip {
+    margin-top: 28px;
+    padding: 24px;
+  }
+  .tools-strip h2 {
+    margin: 0 0 14px;
+    font-size: 1.1rem;
+    font-weight: 900;
+  }
+  .tools-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

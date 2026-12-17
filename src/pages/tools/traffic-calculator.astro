@@ -1,0 +1,107 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="流量需求计算器"
+  description="根据每日网页浏览、4K/1080P 流媒体观看时长与 AI 开发工作量，估算月度所需机场流量（GB）。"
+  canonicalPath="/tools/traffic-calculator/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '实用工具', href: '/tools/' },
+    { name: '流量需求计算器', href: '/tools/traffic-calculator/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">TOOL 05 · TRAFFIC ESTIMATOR</span>
+          <h1 class="band-title">月度流量需求计算器</h1>
+          <p class="band-desc">按 30 天周期与常见码率基准（1080P ≈ 1.5GB/h，4K ≈ 6.5GB/h）估算合理流量档位。</p>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <div class="ceramic-pod calc-inputs">
+          <label>每日 1080P 视频小时数<input type="number" id="tc-1080" value="1" min="0" step="0.5" /></label>
+          <label>每日 4K 视频小时数<input type="number" id="tc-4k" value="0.5" min="0" step="0.5" /></label>
+          <label>每日网页与 AI 办公小时数<input type="number" id="tc-web" value="4" min="0" step="0.5" /></label>
+          <label>每月大文件/镜像下载预留（GB）<input type="number" id="tc-dl" value="10" min="0" step="5" /></label>
+        </div>
+        <div class="ceramic-pod calc-output">
+          <div class="out-row"><span>预估月度总流量：</span><strong id="tc-total" class="mono highlight">162.5 GB</strong></div>
+          <div class="out-row"><span>建议选购套餐档位：</span><strong id="tc-tier" class="mono">200 GB / 月以上</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const h1080 = document.getElementById('tc-1080') as HTMLInputElement;
+  const h4k = document.getElementById('tc-4k') as HTMLInputElement;
+  const hweb = document.getElementById('tc-web') as HTMLInputElement;
+  const dl = document.getElementById('tc-dl') as HTMLInputElement;
+
+  function calc() {
+    const total =
+      Number(h1080.value || 0) * 1.5 * 30 +
+      Number(h4k.value || 0) * 6.5 * 30 +
+      Number(hweb.value || 0) * 0.25 * 30 +
+      Number(dl.value || 0);
+
+    document.getElementById('tc-total')!.textContent = `${total.toFixed(1)} GB`;
+    let tier = '60 GB / 月以内（轻量包）';
+    if (total > 500) tier = '600 GB – 1000 GB / 月（重度档）';
+    else if (total > 200) tier = '300 GB – 500 GB / 月（中重度档）';
+    else if (total > 120) tier = '150 GB – 200 GB / 月（进阶档）';
+    else if (total > 60) tier = '100 GB – 120 GB / 月（标准档）';
+    document.getElementById('tc-tier')!.textContent = tier;
+  }
+
+  [h1080, h4k, hweb, dl].forEach((el) => el.addEventListener('input', calc));
+  calc();
+</script>
+
+<style>
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .calc-inputs,
+  .calc-output {
+    padding: 24px;
+    display: grid;
+    gap: 14px;
+  }
+  .calc-inputs label {
+    display: grid;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .calc-inputs input {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(11, 19, 36, 0.16);
+    background: var(--ceramic-white);
+  }
+  .out-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(11, 19, 36, 0.08);
+  }
+  .highlight {
+    color: var(--sapphire-core);
+    font-size: 1.3rem;
+  }
+  @media (max-width: 720px) {
+    .calc-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

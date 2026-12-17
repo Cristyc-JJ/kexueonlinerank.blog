@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RankMethodology from '@/components/RankMethodology.astro';
+import EvidencePanel from '@/components/EvidencePanel.astro';
+import { SERP_OBSERVATIONS } from '@/data/content-roadmap';
+---
+
+<BaseLayout
+  title="榜单评价方法与SEO研究规范"
+  description="公开科学上网榜的四层榜单评价方法、商业关系披露准则、2026-12-17搜索引擎研究记录及数据局限说明。"
+  canonicalPath="/methodology/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '榜单评价方法', href: '/methodology/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 40px;">
+    <div class="container">
+      <span class="band-kicker">RANKING METHODOLOGY</span>
+      <h1 class="band-title" style="color: var(--ink-light);">榜单评价方法与客观数据准则</h1>
+      <p class="band-desc" style="color: var(--ink-light-muted);">明确区分商业主推、客观算术排序、使用场景筛选与未开展实测的留白边界。</p>
+    </div>
+  </section>
+
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <RankMethodology />
+      <div style="margin-top: 24px;">
+        <EvidencePanel />
+      </div>
+    </div>
+  </section>
+
+  <section class="cockpit-band cockpit-band--titanium">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">SERP OBSERVATION · 2026-12-17</span>
+          <h2 class="band-title">搜索引擎结果实证记录（不捏造竞品流量或排名）</h2>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>检索关键词</th>
+              <th>实际检索日期</th>
+              <th>观察样本 URL</th>
+              <th>页面标题特征</th>
+              <th>搜索意图</th>
+              <th>典型内容结构</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SERP_OBSERVATIONS.map((obs) => (
+              <tr>
+                <td><strong>{obs.keyword}</strong></td>
+                <td class="mono">{obs.searchDate}</td>
+                <td class="mono">{obs.observedUrl}</td>
+                <td>{obs.observedTitle}</td>
+                <td>{obs.searchIntent}</td>
+                <td>{obs.contentStructure}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

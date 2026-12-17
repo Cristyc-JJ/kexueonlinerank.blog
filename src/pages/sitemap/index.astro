@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { PRIMARY_NAV, TOOLS_NAV, FOOTER_LEGAL_LINKS } from '@/data/navigation';
+import { RANKING_TOPICS } from '@/data/rankings';
+import { BRANDS } from '@/data/brands';
+
+const researchPosts = (await getCollection('research')).filter((p) => p.data.status === 'published');
+const guidePosts = (await getCollection('guides')).filter((p) => p.data.status === 'published');
+---
+
+<BaseLayout
+  title="HTML 网站地图（全站可索引页面目录）"
+  description="科学上网榜全站 HTML 网站地图，汇集主频道、19个专题榜单、12家品牌档案、8款工具与深度研究报告。"
+  canonicalPath="/sitemap/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: 'HTML Sitemap', href: '/sitemap/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 40px;">
+    <div class="container">
+      <span class="band-kicker">HTML SITEMAP</span>
+      <h1 class="band-title" style="color: var(--ink-light);">全站索引目录（HTML Sitemap）</h1>
+      <p class="band-desc" style="color: var(--ink-light-muted);">同步提供 <a href="/sitemap-index.xml" style="text-decoration: underline;">XML Sitemap</a> 与 <a href="/rss.xml" style="text-decoration: underline;">RSS 订阅</a>。</p>
+    </div>
+  </section>
+
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container sitemap-grid">
+      <div class="ceramic-pod sm-box">
+        <h2>核心频道</h2>
+        <ul>{PRIMARY_NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+      </div>
+      <div class="ceramic-pod sm-box">
+        <h2>专题榜单（{RANKING_TOPICS.length}）</h2>
+        <ul>{RANKING_TOPICS.map((r) => <li><a href={`/rankings/${r.slug}/`}>{r.title}</a></li>)}</ul>
+      </div>
+      <div class="ceramic-pod sm-box">
+        <h2>品牌数据库（{BRANDS.length}）</h2>
+        <ul>{BRANDS.map((b) => <li><a href={`/brands/${b.slug}/`}>{b.name}（{b.tierLabel}）</a></li>)}</ul>
+      </div>
+      <div class="ceramic-pod sm-box">
+        <h2>实用工具（{TOOLS_NAV.length}）</h2>
+        <ul>{TOOLS_NAV.map((t) => <li><a href={t.href}>{t.label}</a></li>)}</ul>
+      </div>
+      <div class="ceramic-pod sm-box">
+        <h2>深度研究与指南</h2>
+        <ul>
+          {researchPosts.map((p) => <li><a href={`/research/${p.id}/`}>{p.data.title}</a></li>)}
+          {guidePosts.map((p) => <li><a href={`/guides/${p.id}/`}>{p.data.title}</a></li>)}
+        </ul>
+      </div>
+      <div class="ceramic-pod sm-box">
+        <h2>方法论与站务合规</h2>
+        <ul>
+          <li><a href="/methodology/">榜单评价方法</a></li>
+          <li><a href="/faq/">常见问题 FAQ</a></li>
+          {FOOTER_LEGAL_LINKS.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sitemap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .sm-box {
+    padding: 22px;
+  }
+  .sm-box h2 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: var(--sapphire-core);
+  }
+  .sm-box ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 7px;
+    font-size: 0.88rem;
+  }
+  .sm-box a:hover {
+    color: var(--sapphire-core);
+    text-decoration: underline;
+  }
+  @media (max-width: 900px) {
+    .sitemap-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

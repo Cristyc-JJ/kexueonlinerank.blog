@@ -1,0 +1,122 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ROADMAP_CATEGORIES, TARGET_TOTAL_ARTICLES, MIN_WORDCOUNT_PER_ARTICLE } from '@/data/content-roadmap';
+
+const posts = (await getCollection('research')).filter((p) => p.data.status === 'published');
+const guideCount = (await getCollection('guides')).filter((p) => p.data.status === 'published').length;
+const totalPublished = posts.length + guideCount;
+---
+
+<BaseLayout
+  title="榜单研究与深度报告"
+  description="科学上网榜原创深度研究报告中心，每篇正式文章均执行不少于10000有效中文汉字标准，并公开120篇长期建设路线图。"
+  canonicalPath="/research/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '榜单研究', href: '/research/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 40px;">
+    <div class="container">
+      <span class="band-kicker">RESEARCH ARCHIVE · 10,000+ HANZI STANDARD</span>
+      <h1 class="band-title" style="color: var(--ink-light);">深度研究报告</h1>
+      <p class="band-desc" style="color: var(--ink-light-muted);">
+        已发布 {totalPublished} 篇达标长文，长期建设目标为 {TARGET_TOTAL_ARTICLES} 篇（单篇 ≥ {MIN_WORDCOUNT_PER_ARTICLE} 汉字）。
+      </p>
+    </div>
+  </section>
+
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container research-grid">
+      {posts.map((post) => (
+        <a href={`/research/${post.id}/`} class="ceramic-pod research-card">
+          <div class="rc-meta">
+            <span class="pill-badge pill-badge--ceramic">{post.data.category}</span>
+            <span class="mono">{post.data.updatedAt}</span>
+          </div>
+          <h2>{post.data.title}</h2>
+          <p>{post.data.description}</p>
+          <div class="rc-foot mono">目标词：{post.data.targetKeyword} · 阅读全文 →</div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="cockpit-band cockpit-band--titanium">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">EDITORIAL ROADMAP</span>
+          <h2 class="band-title">120篇深度研究长期建设规划（真实进度）</h2>
+          <p class="band-desc">未完成选题保持「待完成」状态，绝不用模板拼凑或虚报已上线数量。</p>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>规划类别</th>
+              <th>长期目标篇数</th>
+              <th>建设说明</th>
+              <th>当前状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ROADMAP_CATEGORIES.map((cat) => (
+              <tr>
+                <td><strong>{cat.name}</strong></td>
+                <td class="mono">{cat.targetArticles} 篇</td>
+                <td>{cat.description}</td>
+                <td><span class="pill-badge pill-badge--ceramic">持续建设中</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .research-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .research-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rc-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+  }
+  .research-card h2 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 900;
+  }
+  .research-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-dark-secondary);
+    flex: 1;
+  }
+  .rc-foot {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--sapphire-core);
+    padding-top: 10px;
+    border-top: 1px solid rgba(11, 19, 36, 0.08);
+  }
+  @media (max-width: 768px) {
+    .research-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

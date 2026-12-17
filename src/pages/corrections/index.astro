@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+<BaseLayout title="内容纠错与核验机制" description="科学上网榜内容纠错与待核验字段更新机制。" canonicalPath="/corrections/" breadcrumbs={[{ name: '首页', href: '/' }, { name: '内容纠错', href: '/corrections/' }]}>
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <div class="ceramic-pod" style="padding: 32px; max-width: 78ch; line-height: 1.8;">
+        <h1 style="margin-top: 0;">内容纠错与数据核验机制</h1>
+        <p>科学上网榜对全部 12 家收录品牌实行动态核验制度。对于尚未从一手官方面板确认的参数，当前页面均明确标注为<strong>「待核验」</strong>。</p>
+        <p>每次核验确认新数据后，我们将同步更新对应品牌档案页的「核验日期」与「信息变更记录」，并在 <a href="/changelog/" style="text-decoration: underline;">全站更新记录</a> 中留痕公示。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

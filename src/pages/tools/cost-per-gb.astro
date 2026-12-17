@@ -1,0 +1,105 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="每GB流量成本计算器"
+  description="输入套餐实付价格、标称流量额度与节点流量倍率，精确计算实际每GB流量单价。"
+  canonicalPath="/tools/cost-per-gb/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '实用工具', href: '/tools/' },
+    { name: '每GB流量成本计算器', href: '/tools/cost-per-gb/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">TOOL 03 · COST PER GB CALCULATOR</span>
+          <h1 class="band-title">每GB流量成本计算器</h1>
+          <p class="band-desc">公式：实际可用流量 = 标称流量 ÷ 节点倍率；真实每GB成本 = 实付价格 ÷ 实际可用流量。</p>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <div class="ceramic-pod calc-inputs">
+          <label>实付金额（元人民币）<input type="number" id="cpg-price" value="22" min="0.1" step="0.1" /></label>
+          <label>标称流量（GB）<input type="number" id="cpg-gb" value="120" min="1" step="1" /></label>
+          <label>常用节点倍率（x）<input type="number" id="cpg-mult" value="1" min="0.1" step="0.1" /></label>
+        </div>
+        <div class="ceramic-pod calc-output">
+          <div class="out-row"><span>实际可用流量：</span><strong id="cpg-usable" class="mono">120.0 GB</strong></div>
+          <div class="out-row"><span>真实每GB单价：</span><strong id="cpg-result" class="mono highlight">¥0.183 / GB</strong></div>
+          <div class="out-row"><span>标称每GB单价（1x基准）：</span><strong id="cpg-nominal" class="mono">¥0.183 / GB</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const priceEl = document.getElementById('cpg-price') as HTMLInputElement;
+  const gbEl = document.getElementById('cpg-gb') as HTMLInputElement;
+  const multEl = document.getElementById('cpg-mult') as HTMLInputElement;
+  const usableEl = document.getElementById('cpg-usable')!;
+  const resultEl = document.getElementById('cpg-result')!;
+  const nominalEl = document.getElementById('cpg-nominal')!;
+
+  function update() {
+    const price = Math.max(0.01, Number(priceEl.value || 0));
+    const gb = Math.max(1, Number(gbEl.value || 1));
+    const mult = Math.max(0.1, Number(multEl.value || 1));
+    const usable = gb / mult;
+    const realCost = price / usable;
+    const nomCost = price / gb;
+    usableEl.textContent = `${usable.toFixed(1)} GB`;
+    resultEl.textContent = `¥${realCost.toFixed(3)} / GB`;
+    nominalEl.textContent = `¥${nomCost.toFixed(3)} / GB`;
+  }
+
+  [priceEl, gbEl, multEl].forEach((el) => el.addEventListener('input', update));
+  update();
+</script>
+
+<style>
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .calc-inputs,
+  .calc-output {
+    padding: 24px;
+    display: grid;
+    gap: 14px;
+  }
+  .calc-inputs label {
+    display: grid;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .calc-inputs input {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(11, 19, 36, 0.16);
+    background: var(--ceramic-white);
+  }
+  .out-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(11, 19, 36, 0.08);
+  }
+  .highlight {
+    color: var(--sapphire-core);
+    font-size: 1.35rem;
+  }
+  @media (max-width: 720px) {
+    .calc-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

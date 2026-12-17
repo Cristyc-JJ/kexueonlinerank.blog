@@ -1,0 +1,156 @@
+---
+import '@/styles/cockpit-tokens.css';
+import '@/styles/cockpit-materials.css';
+import '@/styles/cockpit-layout.css';
+import '@/styles/cockpit-motion.css';
+import '@/styles/cockpit-responsive.css';
+import RankMasthead from '@/components/RankMasthead.astro';
+import IndexFooter from '@/components/IndexFooter.astro';
+
+export interface BreadcrumbItem {
+  name: string;
+  href: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  publishedTime,
+  modifiedTime,
+  breadcrumbs = [],
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const siteUrl = 'https://kexueonlinerank.blog';
+const normalizedPath = canonicalPath.endsWith('/') || canonicalPath.includes('.') ? canonicalPath : `${canonicalPath}/`;
+const canonicalUrl = `${siteUrl}${normalizedPath}`;
+const fullTitle = title.includes('科学上网榜') ? title : `${title}｜科学上网榜`;
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: '科学上网榜',
+  url: siteUrl,
+  description: '独立中文科学上网排行榜、产品比较及机场选购决策平台。',
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: '科学上网榜',
+  url: siteUrl,
+  inLanguage: 'zh-CN',
+};
+
+const breadcrumbSchema =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((b, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: b.name,
+          item: `${siteUrl}${b.href}`,
+        })),
+      }
+    : null;
+
+const extraSchemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+const allSchemas = [orgSchema, websiteSchema, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...extraSchemas];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="alternate" type="application/rss+xml" title="科学上网榜 RSS" href={`${siteUrl}/rss.xml`} />
+
+    <meta property="og:site_name" content="科学上网榜" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="zh_CN" />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a class="sr-only" href="#main-content">跳至正文内容</a>
+    <RankMasthead currentPath={normalizedPath} />
+    {breadcrumbs.length > 0 && (
+      <nav class="cockpit-breadcrumb" aria-label="面包屑导航">
+        <div class="container bc-inner">
+          {breadcrumbs.map((b, i) => (
+            <>
+              {i > 0 && <span class="bc-sep" aria-hidden="true">/</span>}
+              {i === breadcrumbs.length - 1 ? (
+                <span aria-current="page" class="bc-current">{b.name}</span>
+              ) : (
+                <a href={b.href} class="bc-link">{b.name}</a>
+              )}
+            </>
+          ))}
+        </div>
+      </nav>
+    )}
+    <main id="main-content">
+      <slot />
+    </main>
+    <IndexFooter />
+  </body>
+</html>
+
+<style>
+  .cockpit-breadcrumb {
+    background: #f5efe8;
+    color: var(--ink-dark-secondary);
+    font-size: 0.83rem;
+    border-bottom: 1px solid rgba(234, 88, 12, 0.1);
+  }
+  .bc-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-block: 10px;
+  }
+  .bc-link:hover {
+    color: #ea580c;
+  }
+  .bc-sep {
+    opacity: 0.45;
+  }
+  .bc-current {
+    color: var(--ink-dark);
+    font-weight: 700;
+  }
+</style>

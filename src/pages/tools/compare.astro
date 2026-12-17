@@ -1,0 +1,135 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BRANDS } from '@/data/brands';
+
+const brandJson = JSON.stringify(
+  BRANDS.map((b) => ({
+    slug: b.slug,
+    name: b.name,
+    tierLabel: b.tierLabel,
+    lineType: b.lineType,
+    deviceLimit: b.deviceLimit,
+    protocols: b.protocols.join('、'),
+    clients: b.clients.join('、'),
+    regions: b.regions.join('、'),
+    minMonthly: b.minMonthlyPriceCny ? `¥${b.minMonthlyPriceCny}/月` : '暂无公开月付',
+    minAnnual: b.minAnnualPriceCny ? `¥${b.minAnnualPriceCny}/年` : '暂无公开年付',
+    promoCode: b.promoCode,
+    refundPolicy: b.refundPolicy,
+    verifiedAt: b.verifiedAt,
+    registerUrl: b.registerUrl,
+  }))
+);
+---
+
+<BaseLayout
+  title="多品牌并排比较器"
+  description="选择任意 2 至 4 家机场品牌进行线路、设备限制、协议、客户端及价格并排对比。"
+  canonicalPath="/tools/compare/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '实用工具', href: '/tools/' },
+    { name: '多品牌并排比较器', href: '/tools/compare/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">TOOL 01 · SIDE-BY-SIDE COMPARE</span>
+          <h1 class="band-title">多品牌并排比较器</h1>
+          <p class="band-desc">勾选 2 至 4 家品牌，即时生成并排规格对比表。</p>
+        </div>
+      </div>
+
+      <div class="ceramic-pod compare-picker" id="compare-picker">
+        {BRANDS.map((b, i) => (
+          <label class="picker-chip">
+            <input type="checkbox" value={b.slug} checked={i < 3} />
+            <span>{b.name}</span>
+          </label>
+        ))}
+      </div>
+
+      <div class="table-scroll" style="margin-top: 20px;">
+        <table class="data-table" id="compare-table">
+          <thead>
+            <tr id="compare-head"></tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ brandJson }}>
+  const brands = JSON.parse(brandJson);
+  const picker = document.getElementById('compare-picker');
+  const headRow = document.getElementById('compare-head');
+  const bodyEl = document.getElementById('compare-body');
+
+  const fields = [
+    ['tierLabel', '收录级别'],
+    ['lineType', '线路类型'],
+    ['minMonthly', '最低月付参考'],
+    ['minAnnual', '最低年付参考'],
+    ['deviceLimit', '设备限制'],
+    ['protocols', '协议支持'],
+    ['clients', '客户端支持'],
+    ['regions', '节点地区'],
+    ['promoCode', '优惠码'],
+    ['refundPolicy', '退款政策'],
+    ['verifiedAt', '核验日期'],
+  ];
+
+  function renderCompare() {
+    const checked = Array.from(picker.querySelectorAll('input:checked')).map((el) => el.value);
+    const selected = brands.filter((b) => checked.includes(b.slug)).slice(0, 4);
+
+    headRow.innerHTML = '<th>对比维度</th>' + selected.map((b) => `<th>${b.name}</th>`).join('');
+    bodyEl.innerHTML =
+      fields
+        .map(
+          ([key, label]) =>
+            `<tr><th>${label}</th>${selected.map((b) => `<td>${b[key]}</td>`).join('')}</tr>`
+        )
+        .join('') +
+      `<tr><th>官方入口</th>${selected
+        .map(
+          (b) =>
+            `<td><a href="${b.registerUrl}" target="_blank" rel="nofollow noopener noreferrer" class="cockpit-btn cockpit-btn--outline-dark cockpit-btn--sm">访问 ↗</a></td>`
+        )
+        .join('')}</tr>`;
+  }
+
+  picker?.addEventListener('change', (e) => {
+    const checked = picker.querySelectorAll('input:checked');
+    if (checked.length > 4 && e.target instanceof HTMLInputElement) {
+      e.target.checked = false;
+    }
+    renderCompare();
+  });
+
+  renderCompare();
+</script>
+
+<style>
+  .compare-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px;
+  }
+  .picker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(37, 99, 235, 0.06);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>

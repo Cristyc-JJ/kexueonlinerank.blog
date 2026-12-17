@@ -1,0 +1,278 @@
+---
+import { PRIMARY_NAV, SECONDARY_RANK_NAV } from '@/data/navigation';
+
+export interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+---
+
+<header class="cockpit-header">
+  <div class="header-glass-bar">
+    <div class="container header-top-inner">
+      <a href="/" class="cockpit-brand" aria-label="科学上网榜首页">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span class="brand-copy">
+          <strong>科学上网榜</strong>
+          <small class="mono">kexueonlinerank.blog</small>
+        </span>
+      </a>
+
+      <nav class="header-primary-nav" aria-label="主导航">
+        {PRIMARY_NAV.map((item) => {
+          const active = item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
+          return (
+            <a href={item.href} class:list={['nav-pill', { 'is-active': active }]}>
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
+
+      <div class="header-actions">
+        <a href="/search/" class="cockpit-btn cockpit-btn--glass cockpit-btn--sm">检索</a>
+        <button
+          type="button"
+          class="mobile-menu-btn cockpit-btn cockpit-btn--sapphire cockpit-btn--sm"
+          id="mobile-nav-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+        >
+          菜单
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-sub-rail">
+    <div class="container sub-rail-inner">
+      <span class="rail-tag mono">榜单通道</span>
+      <nav class="rail-scroll" aria-label="专题榜单横向选择器">
+        {SECONDARY_RANK_NAV.map((item) => {
+          const active = currentPath === item.href;
+          return (
+            <a href={item.href} class:list={['rail-chip', { 'is-active': active }]}>
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
+    </div>
+  </div>
+
+  <div id="mobile-nav-drawer" class="mobile-cockpit-drawer" hidden>
+    <div class="container">
+      <p class="drawer-kicker mono">主频道导航</p>
+      <div class="drawer-grid">
+        {PRIMARY_NAV.map((item) => (
+          <a href={item.href} class="drawer-item">{item.label}</a>
+        ))}
+      </div>
+      <p class="drawer-kicker mono">专题排行榜</p>
+      <div class="drawer-grid">
+        {SECONDARY_RANK_NAV.map((item) => (
+          <a href={item.href} class="drawer-item">{item.label}</a>
+        ))}
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-nav-toggle');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  if (toggleBtn && drawer) {
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = !drawer.hasAttribute('hidden');
+      if (isOpen) {
+        drawer.setAttribute('hidden', '');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+      } else {
+        drawer.removeAttribute('hidden');
+        toggleBtn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }
+</script>
+
+<style>
+  .cockpit-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 8px 26px rgba(24, 18, 12, 0.06);
+    color: var(--ink-dark);
+  }
+
+  .header-top-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: var(--header-height);
+  }
+
+  .cockpit-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand-orb {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fed7aa, #f97316 65%, #c2410c 100%);
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.42);
+  }
+
+  .brand-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .brand-copy strong {
+    font-size: 1.06rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ink-dark);
+  }
+
+  .brand-copy small {
+    font-size: 0.7rem;
+    color: var(--ink-dark-muted);
+  }
+
+  .header-primary-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .header-primary-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-pill {
+    padding: 7px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-dark-secondary);
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .nav-pill:hover {
+    color: #c2410c;
+    background: #fff7ed;
+  }
+
+  .nav-pill.is-active {
+    color: #ffffff;
+    background: linear-gradient(135deg, #ea580c, #f97316);
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.28);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+  }
+
+  .header-sub-rail {
+    background: #faf7f3;
+    border-top: 1px solid rgba(234, 88, 12, 0.1);
+  }
+
+  .sub-rail-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-block: 8px;
+  }
+
+  .rail-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #ea580c;
+    white-space: nowrap;
+  }
+
+  .rail-scroll {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .rail-chip {
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-dark-secondary);
+    background: #ffffff;
+    border: 1px solid rgba(24, 24, 27, 0.08);
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .rail-chip:hover,
+  .rail-chip.is-active {
+    background: #ea580c;
+    border-color: #ea580c;
+    color: #ffffff;
+  }
+
+  .mobile-cockpit-drawer {
+    background: #ffffff;
+    border-top: 1px solid rgba(234, 88, 12, 0.16);
+    padding-block: 16px 24px;
+  }
+
+  .drawer-kicker {
+    margin: 12px 0 8px;
+    font-size: 0.74rem;
+    color: #ea580c;
+    font-weight: 700;
+  }
+
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 8px;
+  }
+
+  .drawer-item {
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #faf7f3;
+    color: var(--ink-dark);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 1120px) {
+    .header-primary-nav {
+      display: none;
+    }
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+  }
+</style>

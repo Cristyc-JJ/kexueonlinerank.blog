@@ -1,0 +1,62 @@
+---
+---
+
+<div class="method-cockpit-grid">
+  <div class="ceramic-pod m-pod">
+    <span class="pill-badge pill-badge--amber mono">TIER A</span>
+    <h4>编辑推荐榜</h4>
+    <p>边缘节点拥有全站唯一第一展示位，集中呈现其全线 IPLC 专线与多端不限设备特性，并明确披露推广关系。</p>
+  </div>
+  <div class="ceramic-pod m-pod">
+    <span class="pill-badge pill-badge--ceramic mono">TIER B</span>
+    <h4>客观条件排行</h4>
+    <p>严格依据月付入门价格、年付折算成本、每GB流量单价与已披露线路类型进行纯算术排序，不掺杂主观加权。</p>
+  </div>
+  <div class="ceramic-pod m-pod">
+    <span class="pill-badge pill-badge--ceramic mono">TIER C</span>
+    <h4>使用场景榜</h4>
+    <p>针对 AI 访问、流媒体、Clash / 小火箭客户端及新手月付试水等特定需求筛选适用范围，不虚构绝对名次。</p>
+  </div>
+  <div class="ceramic-pod m-pod">
+    <span class="pill-badge pill-badge--demo mono">TIER D</span>
+    <h4>真实监测模式（暂留白）</h4>
+    <p>仅在接入授权探测节点与可信监测接口后展示真实延迟与丢包；当前尚未接入前统一显示「暂无实测数据」。</p>
+  </div>
+</div>
+
+<style>
+  .method-cockpit-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .m-pod {
+    padding: 20px;
+  }
+
+  .m-pod h4 {
+    margin: 12px 0 8px;
+    font-size: 1.02rem;
+    font-weight: 900;
+  }
+
+  .m-pod p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-dark-secondary);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 960px) {
+    .method-cockpit-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .method-cockpit-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,52 @@
+/* 科学上网榜 V2.1 · 统一浅色珍珠白 & 竞速橙色系设计令牌 */
+:root {
+  /* 统一浅色暖白背景阶梯（明亮、通透、无暗黑压抑感） */
+  --cockpit-abyss: #f6f2ed;
+  --cockpit-deep: #faf7f3;
+  --cockpit-panel: #ffffff;
+  --cockpit-elevated: #fff7ed;
+
+  --ceramic-white: #faf7f3;
+  --ceramic-pure: #ffffff;
+  --titanium-silver: #f3ede6;
+  --titanium-deep: #e8dfd5;
+
+  /* 统一主强调色：竞速活力橙 */
+  --sapphire-core: #ea580c;
+  --sapphire-electric: #f97316;
+  --sapphire-glow: #fb923c;
+  --sapphire-soft: rgba(249, 115, 22, 0.12);
+
+  --amber-energy: #ea580c;
+  --amber-bright: #f97316;
+  --amber-soft: rgba(249, 115, 22, 0.12);
+
+  /* 统一高对比度深炭文字 */
+  --ink-light: #18181b;
+  --ink-light-muted: #52525b;
+  --ink-dark: #18181b;
+  --ink-dark-secondary: #3f3f46;
+  --ink-dark-muted: #71717a;
+
+  /* 统一浅色磨砂玻璃与投影 */
+  --glass-dark: rgba(255, 255, 255, 0.92);
+  --glass-light: rgba(255, 255, 255, 0.95);
+  --glass-edge-dark: rgba(234, 88, 12, 0.16);
+  --glass-edge-light: rgba(234, 88, 12, 0.18);
+
+  --shadow-cockpit: 0 18px 44px rgba(24, 18, 12, 0.07), 0 4px 12px rgba(24, 18, 12, 0.04);
+  --shadow-ceramic: 0 16px 38px rgba(24, 18, 12, 0.06), 0 3px 10px rgba(24, 18, 12, 0.03);
+  --shadow-glow-blue: 0 10px 28px rgba(234, 88, 12, 0.25);
+  --shadow-glow-amber: 0 10px 28px rgba(234, 88, 12, 0.22);
+
+  --radius-cockpit: 20px;
+  --radius-pod: 14px;
+  --radius-pill: 999px;
+
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", "Consolas", monospace;
+
+  --container-max: 1400px;
+  --gutter: 28px;
+  --header-height: 68px;
+}

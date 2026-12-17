@@ -1,0 +1,139 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BRANDS } from '@/data/brands';
+
+const brandData = JSON.stringify(
+  BRANDS.map((b) => ({
+    slug: b.slug,
+    name: b.name,
+    isFeatured: b.isFeatured,
+    lineCategory: b.lineCategory,
+    minMonthlyPriceCny: b.minMonthlyPriceCny,
+    minAnnualPriceCny: b.minAnnualPriceCny,
+    minCostPerGb: Math.min(...b.plans.map((p) => p.costPerGbCny)),
+    registerUrl: b.registerUrl,
+  }))
+);
+---
+
+<BaseLayout
+  title="价格区间筛选器"
+  description="按月付预算上限、年付预算上限及客观价格排序条件筛选12家机场品牌。"
+  canonicalPath="/tools/price-filter/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '实用工具', href: '/tools/' },
+    { name: '价格区间筛选器', href: '/tools/price-filter/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">TOOL 02 · PRICE FILTER</span>
+          <h1 class="band-title">价格区间筛选器（纯客观排序）</h1>
+          <p class="band-desc">支持按月付上限筛选，并由您主动选择按月付价、年付价或每GB单价排序。</p>
+        </div>
+      </div>
+
+      <div class="ceramic-pod tool-controls">
+        <label>
+          月付预算上限（元）：
+          <input type="number" id="pf-max-month" value="30" min="1" max="500" />
+        </label>
+        <label>
+          排序方式：
+          <select id="pf-sort">
+            <option value="month-asc">月付价格从低到高</option>
+            <option value="month-desc">月付价格从高到低</option>
+            <option value="gb-asc">每GB单价从低到高</option>
+            <option value="annual-asc">年付总价从低到高</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="table-scroll" style="margin-top: 18px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>品牌</th>
+              <th>线路类别</th>
+              <th>最低月付</th>
+              <th>最低年付</th>
+              <th>最低每GB单价</th>
+              <th>档案与入口</th>
+            </tr>
+          </thead>
+          <tbody id="pf-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ brandData }}>
+  const brands = JSON.parse(brandData);
+  const maxMonthInput = document.getElementById('pf-max-month');
+  const sortSelect = document.getElementById('pf-sort');
+  const tbody = document.getElementById('pf-tbody');
+
+  function render() {
+    const maxM = Number(maxMonthInput.value || 999);
+    const mode = sortSelect.value;
+
+    let list = brands.filter((b) => b.minMonthlyPriceCny === null || b.minMonthlyPriceCny <= maxM);
+    list.sort((a, b) => {
+      if (mode === 'month-asc') return (a.minMonthlyPriceCny ?? 9999) - (b.minMonthlyPriceCny ?? 9999);
+      if (mode === 'month-desc') return (b.minMonthlyPriceCny ?? -1) - (a.minMonthlyPriceCny ?? -1);
+      if (mode === 'gb-asc') return a.minCostPerGb - b.minCostPerGb;
+      if (mode === 'annual-asc') return (a.minAnnualPriceCny ?? 9999) - (b.minAnnualPriceCny ?? 9999);
+      return 0;
+    });
+
+    tbody.innerHTML = list
+      .map(
+        (b, i) => `
+      <tr>
+        <td class="mono">#${String(i + 1).padStart(2, '0')}</td>
+        <td><strong>${b.name}</strong></td>
+        <td>${b.lineCategory}</td>
+        <td class="mono">${b.minMonthlyPriceCny !== null ? `¥${b.minMonthlyPriceCny}` : '待核验'}</td>
+        <td class="mono">${b.minAnnualPriceCny !== null ? `¥${b.minAnnualPriceCny}` : '暂无'}</td>
+        <td class="mono">¥${b.minCostPerGb.toFixed(3)}/GB</td>
+        <td>
+          <a href="/brands/${b.slug}/">档案</a> ·
+          <a href="${b.registerUrl}" target="_blank" rel="nofollow noopener noreferrer">入口 ↗</a>
+        </td>
+      </tr>`
+      )
+      .join('');
+  }
+
+  maxMonthInput?.addEventListener('input', render);
+  sortSelect?.addEventListener('change', render);
+  render();
+</script>
+
+<style>
+  .tool-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px;
+  }
+  .tool-controls label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .tool-controls input,
+  .tool-controls select {
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(11, 19, 36, 0.16);
+    background: var(--ceramic-white);
+  }
+</style>

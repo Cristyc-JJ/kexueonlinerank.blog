@@ -1,0 +1,275 @@
+---
+const channels = [
+  { id: 'A', label: '演示通道 A', color: '#ea580c', width: '94%', val: '940 Mbps' },
+  { id: 'B', label: '演示通道 B', color: '#f97316', width: '81%', val: '810 Mbps' },
+  { id: 'C', label: '演示通道 C', color: '#fb923c', width: '72%', val: '720 Mbps' },
+  { id: 'D', label: '演示通道 D', color: '#fdba74', width: '63%', val: '630 Mbps' },
+];
+---
+
+<div class="telemetry-hub glass-pod optical-sheen">
+  <div class="telemetry-toolbar">
+    <div class="demo-banner-inline">
+      <span class="pill-badge pill-badge--demo mono">模拟演示 · 非真实监测数据</span>
+      <span class="banner-note">
+        连续实时平滑动效仅用于展示驾驶舱交互，严禁作为真实机场速度、延迟或购买依据。
+      </span>
+    </div>
+
+    <div class="motion-controls">
+      <button type="button" id="demo-pause-btn" class="cockpit-btn cockpit-btn--glass cockpit-btn--sm">
+        暂停演示
+      </button>
+      <button type="button" id="demo-reduce-motion-btn" class="cockpit-btn cockpit-btn--glass cockpit-btn--sm">
+        减少动态效果
+      </button>
+    </div>
+  </div>
+
+  <div id="telemetry-panel-demo" class="telemetry-body">
+    <div class="telemetry-grid">
+      <div class="telemetry-card">
+        <div class="tc-head">
+          <strong>演示速率趋势波形（实时滚动）</strong>
+          <span id="center-demo-mbps" class="mono tc-val">860 Mbps</span>
+        </div>
+        <canvas id="demo-wave-canvas" width="520" height="170" class="wave-canvas"></canvas>
+      </div>
+
+      <div class="telemetry-card telemetry-ring-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 110 110" class="ring-svg">
+            <circle cx="55" cy="55" r="45" fill="none" stroke="rgba(234,88,12,0.14)" stroke-width="10" />
+            <circle
+              id="center-load-arc"
+              class="gauge-arc"
+              cx="55"
+              cy="55"
+              r="45"
+              fill="none"
+              stroke="#ea580c"
+              stroke-width="10"
+              stroke-linecap="round"
+              stroke-dasharray="283"
+              stroke-dashoffset="62"
+              transform="rotate(-90 55 55)"
+            />
+          </svg>
+          <div class="ring-label">
+            <strong id="center-load-text" class="mono">78%</strong>
+            <span>演示负载</span>
+          </div>
+        </div>
+        <div class="ring-metrics">
+          <div><span>演示往返延迟</span><strong id="center-demo-latency" class="mono">24 ms</strong></div>
+          <div><span>演示网络抖动</span><strong id="center-demo-jitter" class="mono">1.8 ms</strong></div>
+          <div><span>真实品牌关联</span><strong class="mono">独立通道 · 无关联</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="racing-track-box" id="racing-demo-track">
+      <div class="rt-head">
+        <strong>多通道竞速演示轨道（独立演示通道）</strong>
+        <span class="pill-badge pill-badge--demo mono">模拟演示 · 非真实监测数据</span>
+      </div>
+      <div class="rt-bars">
+        {channels.map((ch) => (
+          <div class="rt-row">
+            <span class="rt-name">{ch.label}</span>
+            <div class="rt-bar-bg">
+              <div
+                id={`race-bar-${ch.id}`}
+                class="rt-bar-fill"
+                style={`width: ${ch.width}; background: ${ch.color};`}
+              ></div>
+            </div>
+            <span id={`race-val-${ch.id}`} class="mono rt-val">{ch.val}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .telemetry-hub {
+    padding: 26px;
+  }
+
+  .telemetry-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: #fff7ed;
+  }
+
+  .demo-banner-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .banner-note {
+    font-size: 0.83rem;
+    color: #9a3412;
+  }
+
+  .motion-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .telemetry-card {
+    padding: 18px;
+    border-radius: 16px;
+    background: #faf7f3;
+    border: 1px solid rgba(234, 88, 12, 0.12);
+  }
+
+  .tc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .tc-val {
+    color: #ea580c;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+
+  .wave-canvas {
+    width: 100%;
+    height: auto;
+  }
+
+  .telemetry-ring-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .ring-wrap {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+  }
+
+  .ring-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    color: var(--ink-dark-muted);
+  }
+
+  .ring-label strong {
+    font-size: 1.2rem;
+    color: var(--ink-dark);
+  }
+
+  .ring-metrics {
+    display: grid;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .ring-metrics div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    color: var(--ink-dark-secondary);
+  }
+
+  .ring-metrics strong {
+    color: var(--ink-dark);
+  }
+
+  .racing-track-box {
+    padding: 18px;
+    border-radius: 16px;
+    background: #faf7f3;
+    border: 1px solid rgba(234, 88, 12, 0.12);
+  }
+
+  .rt-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .rt-bars {
+    display: grid;
+    gap: 12px;
+  }
+
+  .rt-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 86px;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rt-name {
+    font-size: 0.84rem;
+    color: var(--ink-dark-secondary);
+    font-weight: 600;
+  }
+
+  .rt-bar-bg {
+    height: 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(234, 88, 12, 0.1);
+    overflow: hidden;
+  }
+
+  .rt-bar-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+  }
+
+  .rt-val {
+    text-align: right;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-dark);
+  }
+
+  @media (max-width: 900px) {
+    .telemetry-grid {
+      grid-template-columns: 1fr;
+    }
+    .telemetry-ring-card {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

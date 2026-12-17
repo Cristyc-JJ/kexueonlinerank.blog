@@ -1,0 +1,22 @@
+/* 响应式断点与移动端垂直驾驶舱降级规则 */
+@media (max-width: 1024px) {
+  :root {
+    --gutter: 20px;
+  }
+  .cockpit-band {
+    padding-block: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 14px;
+  }
+  .cockpit-band {
+    padding-block: 34px;
+  }
+  .glass-pod,
+  .ceramic-pod {
+    border-radius: 16px;
+  }
+}

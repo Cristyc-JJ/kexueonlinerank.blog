@@ -1,0 +1,59 @@
+---
+---
+
+<div class="evidence-cockpit-grid">
+  <div class="ceramic-pod ev-pod">
+    <h3 class="ev-title">商业关系与主推披露</h3>
+    <p>
+      本站「科学上网榜」仅设置唯一商业主推品牌<strong>边缘节点</strong>（页面中对应注册链接已按规范标记 <code>rel="sponsored nofollow"</code>）。其余 11 家机场均为普通收录，不设次推。
+    </p>
+    <p>
+      在「便宜机场榜」「性价比榜」「年付机场榜」等客观条件排行中，所有名次严格按公开标价或每GB单价进行算术排序，绝不因商业合作而篡改客观价格排名。
+    </p>
+  </div>
+  <div class="ceramic-pod ev-pod">
+    <h3 class="ev-title">模拟演示与真实数据边界</h3>
+    <p>
+      首页驾驶舱中的速率仪表、趋势波形与竞速演示轨道仅用于展示交互视觉，均已强制标明<strong>「模拟演示 · 非真实监测数据」</strong>，绝不作为任何机场真实速度或稳定性依据。
+    </p>
+    <p>
+      在未具备授权探测节点与连续采样接口前，真实监测面板统一显示「暂无实测数据」，未核验字段均标为「待核验」。
+    </p>
+  </div>
+</div>
+
+<style>
+  .evidence-cockpit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .ev-pod {
+    padding: 24px;
+  }
+
+  .ev-title {
+    margin: 0 0 10px;
+    font-size: 1.06rem;
+    font-weight: 900;
+    color: var(--sapphire-core);
+  }
+
+  .ev-pod p {
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+    color: var(--ink-dark-secondary);
+    line-height: 1.68;
+  }
+
+  .ev-pod p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 768px) {
+    .evidence-cockpit-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

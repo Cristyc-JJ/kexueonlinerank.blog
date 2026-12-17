@@ -1,0 +1,219 @@
+---
+import type { BrandProfile } from '@/data/brands';
+import BrandWordmark from './BrandWordmark.astro';
+
+export interface Props {
+  brands: BrandProfile[];
+  metricResolver?: (brand: BrandProfile) => string;
+  showIndexNumber?: boolean;
+}
+
+const { brands, metricResolver, showIndexNumber = true } = Astro.props;
+---
+
+<div class="cockpit-ledger">
+  {brands.map((brand, idx) => {
+    const rankNum = String(idx + 1).padStart(2, '0');
+    const entryPlan = brand.plans[0];
+    return (
+      <article class:list={['ledger-pod ceramic-pod', { 'is-featured': brand.isFeatured }]} data-brand={brand.slug}>
+        <div class="lp-rank">
+          {showIndexNumber && <span class="lp-num mono">#{rankNum}</span>}
+          <span class:list={['pill-badge', brand.isFeatured ? 'pill-badge--amber' : 'pill-badge--ceramic']}>
+            {brand.isFeatured ? '唯一主推' : '普通收录'}
+          </span>
+        </div>
+
+        <div class="lp-info">
+          <div class="lp-brand-row">
+            <BrandWordmark name={brand.name} code={brand.wordmarkCode} isFeatured={brand.isFeatured} size="sm" />
+            <span class="lp-line-pill">{brand.lineCategory}</span>
+            {brand.verificationStatus === '部分字段待核验' && (
+              <span class="lp-unverified">部分字段待核验</span>
+            )}
+          </div>
+          <p class="lp-summary">{brand.summary}</p>
+          <div class="lp-specs">
+            <span><strong>地区：</strong>{brand.regions.slice(0, 5).join('、')}</span>
+            <span><strong>设备：</strong>{brand.deviceLimit}</span>
+            <span><strong>客户端：</strong>{brand.clients.slice(0, 3).join(' / ')}</span>
+          </div>
+          {metricResolver && (
+            <div class="lp-metric mono">
+              核验维度：{metricResolver(brand)}
+            </div>
+          )}
+        </div>
+
+        <div class="lp-action-col">
+          {entryPlan && (
+            <div class="lp-price-block">
+              <span class="lp-plan-name">{entryPlan.name}</span>
+              <strong class="lp-price mono">¥{entryPlan.priceCny}<small>/{entryPlan.billingCycle}</small></strong>
+              <span class="lp-gb mono">{entryPlan.trafficGb}GB · 约¥{entryPlan.costPerGbCny}/GB</span>
+            </div>
+          )}
+          <div class="lp-btns">
+            <a
+              href={brand.registerUrl}
+              target="_blank"
+              rel={brand.isFeatured ? 'sponsored nofollow noopener noreferrer' : 'nofollow noopener noreferrer'}
+              class:list={['cockpit-btn cockpit-btn--sm', brand.isFeatured ? 'cockpit-btn--amber' : 'cockpit-btn--sapphire']}
+            >
+              官方入口 ↗
+            </a>
+            <a href={`/brands/${brand.slug}/`} class="cockpit-btn cockpit-btn--outline-dark cockpit-btn--sm">
+              完整档案
+            </a>
+          </div>
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+<style>
+  .cockpit-ledger {
+    display: grid;
+    gap: 14px;
+  }
+
+  .ledger-pod {
+    display: grid;
+    grid-template-columns: 112px 1fr 250px;
+    gap: 20px;
+    align-items: center;
+    padding: 20px 22px;
+  }
+
+  .ledger-pod.is-featured {
+    background: linear-gradient(145deg, #fffaf5, #fff3e6);
+    color: var(--ink-dark);
+    box-shadow: 0 18px 42px rgba(234, 88, 12, 0.14);
+    border-color: rgba(234, 88, 12, 0.42);
+  }
+
+  .lp-rank {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .lp-num {
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--sapphire-core);
+  }
+
+  .ledger-pod.is-featured .lp-num {
+    color: var(--amber-bright);
+  }
+
+  .lp-brand-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .lp-line-pill,
+  .lp-unverified {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: #faf7f3;
+    border: 1px solid rgba(24, 24, 27, 0.08);
+    color: var(--ink-dark-secondary);
+  }
+
+  .ledger-pod.is-featured .lp-line-pill {
+    background: #ffffff;
+    color: #c2410c;
+  }
+
+  .lp-summary {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    opacity: 0.86;
+    line-height: 1.55;
+  }
+
+  .lp-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.8rem;
+    opacity: 0.75;
+  }
+
+  .lp-metric {
+    margin-top: 10px;
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(249, 115, 22, 0.1);
+    color: #c2410c;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .ledger-pod.is-featured .lp-metric {
+    background: #ffffff;
+    color: #ea580c;
+  }
+
+  .lp-action-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lp-plan-name {
+    display: block;
+    font-size: 0.74rem;
+    opacity: 0.7;
+  }
+
+  .lp-price {
+    display: block;
+    font-size: 1.32rem;
+    font-weight: 900;
+  }
+
+  .lp-price small {
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
+
+  .lp-gb {
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+
+  .lp-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ledger-pod.is-featured .cockpit-btn--outline-dark {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(148, 184, 255, 0.25);
+    color: var(--ink-light);
+  }
+
+  @media (max-width: 960px) {
+    .ledger-pod {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .lp-rank {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+</style>

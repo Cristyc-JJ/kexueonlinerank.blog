@@ -1,0 +1,64 @@
+/* 3D 视差、仪表指针缓动与数字光晕动画 */
+@keyframes pulseHalo {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes rippleExpand {
+  0% {
+    transform: scale(0.86);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+.halo-pulse {
+  animation: pulseHalo 4.5s ease-in-out infinite;
+}
+
+.gauge-ripple {
+  animation: rippleExpand 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.gauge-needle {
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 180px 180px;
+}
+
+.gauge-arc {
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.race-bar-fill {
+  transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pod-tilt {
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+.motion-paused .halo-pulse,
+.motion-paused .gauge-ripple {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,102 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="套餐流量倍率计算器"
+  description="测算 0.5x、1x、2x、3x、5x 节点倍率对套餐可用流量的实际放大或折减影响。"
+  canonicalPath="/tools/multiplier-calculator/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '实用工具', href: '/tools/' },
+    { name: '套餐流量倍率计算器', href: '/tools/multiplier-calculator/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">TOOL 06 · MULTIPLIER SIMULATOR</span>
+          <h1 class="band-title">套餐流量倍率计算器</h1>
+          <p class="band-desc">比较标称 100GB–500GB 套餐在不同倍率节点下的实际剩余可用流量。</p>
+        </div>
+      </div>
+
+      <div class="ceramic-pod tool-controls">
+        <label>
+          套餐标称流量（GB）：
+          <input type="number" id="mc-gb" value="120" min="1" />
+        </label>
+        <label>
+          套餐售价（元）：
+          <input type="number" id="mc-price" value="22" min="1" />
+        </label>
+      </div>
+
+      <div class="table-scroll" style="margin-top: 18px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>节点倍率</th>
+              <th>实际可用流量</th>
+              <th>实际每GB单价</th>
+              <th>与 1x 基准对比</th>
+            </tr>
+          </thead>
+          <tbody id="mc-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const gbEl = document.getElementById('mc-gb') as HTMLInputElement;
+  const priceEl = document.getElementById('mc-price') as HTMLInputElement;
+  const tbody = document.getElementById('mc-tbody')!;
+  const multipliers = [0.5, 1, 1.5, 2, 3, 5];
+
+  function render() {
+    const gb = Math.max(1, Number(gbEl.value || 120));
+    const price = Math.max(1, Number(priceEl.value || 22));
+    tbody.innerHTML = multipliers
+      .map((m) => {
+        const usable = gb / m;
+        const unit = price / usable;
+        const diff = m === 1 ? '基准 (100%)' : `${((1 / m) * 100).toFixed(0)}% 可用`;
+        return `
+          <tr class="${m === 1 ? 'is-featured' : ''}">
+            <td class="mono"><strong>${m}x</strong></td>
+            <td class="mono">${usable.toFixed(1)} GB</td>
+            <td class="mono">¥${unit.toFixed(3)} / GB</td>
+            <td>${diff}</td>
+          </tr>`;
+      })
+      .join('');
+  }
+
+  gbEl.addEventListener('input', render);
+  priceEl.addEventListener('input', render);
+  render();
+</script>
+
+<style>
+  .tool-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px;
+  }
+  .tool-controls label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+  .tool-controls input {
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(11, 19, 36, 0.16);
+    background: var(--ceramic-white);
+  }
+</style>

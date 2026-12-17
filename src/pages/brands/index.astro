@@ -1,0 +1,133 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandWordmark from '@/components/BrandWordmark.astro';
+import { BRANDS } from '@/data/brands';
+---
+
+<BaseLayout
+  title="品牌数据库（12家机场核验档案）"
+  description="科学上网榜12家机场完整品牌数据库，包含边缘节点、极连云、光年梯、速界、快狸、可信云、云界线、大佬云、环球梯、闪电鼠、榴莲云与神行加速。"
+  canonicalPath="/brands/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '品牌数据库', href: '/brands/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--dark" style="padding-block: 40px;">
+    <div class="container">
+      <span class="band-kicker">BRAND DATABASE · 12 PROFILES</span>
+      <h1 class="band-title" style="color: var(--ink-light);">12家机场品牌核验数据库</h1>
+      <p class="band-desc" style="color: var(--ink-light-muted);">
+        仅「边缘节点」为全站唯一主推品牌，其余 11 家为普通收录。未获官方授权图像文件的品牌统一使用识别性「品牌文字徽标」。
+      </p>
+    </div>
+  </section>
+
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container brands-grid">
+      {BRANDS.map((b) => (
+        <article class:list={[b.isFeatured ? 'glass-pod brand-db-card is-featured' : 'ceramic-pod brand-db-card']}>
+          <div class="bdb-head">
+            <BrandWordmark name={b.name} code={b.wordmarkCode} isFeatured={b.isFeatured} size="md" />
+            <span class:list={['pill-badge', b.isFeatured ? 'pill-badge--amber' : 'pill-badge--ceramic']}>{b.tierLabel}</span>
+          </div>
+          <p class="bdb-pos">{b.positioning}</p>
+          <dl class="bdb-specs">
+            <div><dt>线路类型</dt><dd>{b.lineType}</dd></div>
+            <div><dt>设备限制</dt><dd>{b.deviceLimit}</dd></div>
+            <div><dt>核验状态</dt><dd>{b.verificationStatus}（{b.verifiedAt}）</dd></div>
+          </dl>
+          <div class="bdb-actions">
+            <a href={`/brands/${b.slug}/`} class:list={['cockpit-btn cockpit-btn--sm', b.isFeatured ? 'cockpit-btn--sapphire' : 'cockpit-btn--ceramic']}>
+              查看 25 项完整字段 →
+            </a>
+            <a
+              href={b.registerUrl}
+              target="_blank"
+              rel={b.isFeatured ? 'sponsored nofollow noopener noreferrer' : 'nofollow noopener noreferrer'}
+              class:list={['cockpit-btn cockpit-btn--sm', b.isFeatured ? 'cockpit-btn--amber' : 'cockpit-btn--outline-dark']}
+            >
+              注册入口 ↗
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .brands-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .brand-db-card {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .brand-db-card.is-featured {
+    background: linear-gradient(145deg, #fffaf5, #fff2e4);
+    border-color: rgba(234, 88, 12, 0.38);
+  }
+
+  .bdb-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .bdb-pos {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .bdb-specs {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    font-size: 0.85rem;
+    padding-top: 10px;
+    border-top: 1px solid rgba(11, 19, 36, 0.08);
+  }
+
+  .brand-db-card.is-featured .bdb-specs {
+    border-top-color: rgba(148, 184, 255, 0.14);
+  }
+
+  .bdb-specs div {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 8px;
+  }
+
+  .bdb-specs dt {
+    opacity: 0.68;
+    font-weight: 700;
+  }
+
+  .bdb-specs dd {
+    margin: 0;
+    opacity: 0.88;
+  }
+
+  .bdb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  @media (max-width: 820px) {
+    .brands-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

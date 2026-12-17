@@ -1,0 +1,78 @@
+---
+import { BRANDS } from '@/data/brands';
+
+const allPlans = BRANDS.flatMap((brand) =>
+  brand.plans.map((plan) => ({
+    brandName: brand.name,
+    brandSlug: brand.slug,
+    isFeatured: brand.isFeatured,
+    lineCategory: brand.lineCategory,
+    registerUrl: brand.registerUrl,
+    ...plan,
+  }))
+);
+---
+
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>品牌</th>
+        <th>套餐名称</th>
+        <th>原始售价</th>
+        <th>计费周期</th>
+        <th>折算月均</th>
+        <th>流量额度</th>
+        <th>每GB单价</th>
+        <th>流量倍率</th>
+        <th>数据状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {allPlans.map((row) => (
+        <tr class:list={[{ 'is-featured': row.isFeatured }]}>
+          <td>
+            <a href={`/brands/${row.brandSlug}/`} class="plan-brand-link">
+              <strong>{row.brandName}</strong>
+            </a>
+            <div class="plan-sub">{row.lineCategory}</div>
+          </td>
+          <td>{row.name}</td>
+          <td class="mono"><strong>¥{row.priceCny}</strong></td>
+          <td>{row.billingCycle}</td>
+          <td class="mono">{row.monthlyEquivalentCny ? `¥${row.monthlyEquivalentCny}/月` : '—'}</td>
+          <td class="mono">{row.trafficGb} GB</td>
+          <td class="mono">¥{row.costPerGbCny}/GB</td>
+          <td>{row.multiplier}</td>
+          <td>
+            <span class:list={['tag-flag', row.dataStatus === '待核验' ? 'tag-flag--unverified' : '']}>
+              {row.dataStatus}
+            </span>
+          </td>
+          <td>
+            <a
+              href={row.registerUrl}
+              target="_blank"
+              rel={row.isFeatured ? 'sponsored nofollow noopener noreferrer' : 'nofollow noopener noreferrer'}
+              class="btn btn--outline btn--sm"
+            >
+              入口 ↗
+            </a>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .plan-brand-link:hover {
+    color: var(--accent-orange);
+    text-decoration: underline;
+  }
+  .plan-sub {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+</style>

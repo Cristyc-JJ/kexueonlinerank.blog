@@ -1,0 +1,104 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="年付月付成本比较器"
+  description="定量对比机场月付方案与年付方案的总支出、折扣节省金额与服务中断时的沉没成本回本周期。"
+  canonicalPath="/tools/billing-compare/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '实用工具', href: '/tools/' },
+    { name: '年付月付成本比较器', href: '/tools/billing-compare/' },
+  ]}
+>
+  <section class="cockpit-band cockpit-band--ceramic">
+    <div class="container">
+      <div class="band-header">
+        <div>
+          <span class="band-kicker">TOOL 04 · BILLING RISK & COST</span>
+          <h1 class="band-title">年付月付成本比较器</h1>
+          <p class="band-desc">量化评估年付折扣收益与“万一第 N 个月停服”时的资金风险敞口。</p>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <div class="ceramic-pod calc-inputs">
+          <label>月付单价（元/月）<input type="number" id="bc-month" value="22" min="1" /></label>
+          <label>年付总价（元/年）<input type="number" id="bc-annual" value="108" min="1" /></label>
+        </div>
+        <div class="ceramic-pod calc-output">
+          <div class="out-row"><span>12个月纯月付总支出：</span><strong id="bc-total-m" class="mono">¥264.00</strong></div>
+          <div class="out-row"><span>年付折算月均成本：</span><strong id="bc-avg" class="mono">¥9.00 / 月</strong></div>
+          <div class="out-row"><span>年付全年节省金额：</span><strong id="bc-save" class="mono highlight">¥156.00</strong></div>
+          <div class="out-row"><span>年付资金回本周期：</span><strong id="bc-breakeven" class="mono">第 5 个月</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const mEl = document.getElementById('bc-month') as HTMLInputElement;
+  const aEl = document.getElementById('bc-annual') as HTMLInputElement;
+
+  function calc() {
+    const m = Math.max(1, Number(mEl.value || 1));
+    const a = Math.max(1, Number(aEl.value || 1));
+    const totalM = m * 12;
+    const avg = a / 12;
+    const save = totalM - a;
+    const breakeven = Math.ceil(a / m);
+
+    document.getElementById('bc-total-m')!.textContent = `¥${totalM.toFixed(2)}`;
+    document.getElementById('bc-avg')!.textContent = `¥${avg.toFixed(2)} / 月`;
+    document.getElementById('bc-save')!.textContent = save >= 0 ? `节省 ¥${save.toFixed(2)}` : `贵 ¥${Math.abs(save).toFixed(2)}`;
+    document.getElementById('bc-breakeven')!.textContent = `连续使用满 ${breakeven} 个月回本`;
+  }
+
+  mEl.addEventListener('input', calc);
+  aEl.addEventListener('input', calc);
+  calc();
+</script>
+
+<style>
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .calc-inputs,
+  .calc-output {
+    padding: 24px;
+    display: grid;
+    gap: 14px;
+  }
+  .calc-inputs label {
+    display: grid;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .calc-inputs input {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(11, 19, 36, 0.16);
+    background: var(--ceramic-white);
+  }
+  .out-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(11, 19, 36, 0.08);
+  }
+  .highlight {
+    color: var(--sapphire-core);
+    font-size: 1.25rem;
+  }
+  @media (max-width: 720px) {
+    .calc-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
