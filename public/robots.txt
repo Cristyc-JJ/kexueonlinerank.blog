@@ -2,4 +2,12 @@ User-agent: *
 Allow: /
 Disallow: /search/
 
+User-agent: Googlebot
+Allow: /
+Disallow: /search/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /search/
+
 Sitemap: https://kexueonlinerank.blog/sitemap-index.xml

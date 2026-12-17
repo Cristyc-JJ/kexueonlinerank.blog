@@ -8,8 +8,8 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => {
-        // Exclude 404, search, and any draft/incomplete routes from official sitemap
-        if (page.includes('/404')) return false;
+        // 严格排除 404 与 noindex/robots屏蔽的 /search/ 页面，避免 GSC/Bing 报错
+        if (page.includes('/404') || page.endsWith('/search/')) return false;
         return true;
       },
     }),
